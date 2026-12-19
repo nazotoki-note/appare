@@ -114,7 +114,16 @@
       const exp = el('div', 'notes');
       exp.append(...q.secret.exp.map(t => rich('p', t)));
       msg.classList.add('ok');
-      panel.replaceChildren(msg, exp);
+      panel.replaceChildren(msg, exp, ...q.secret.video.map(([id, title]) => {
+        const f = el('iframe', 'video');
+        f.loading = 'lazy';
+        f.title = title;
+        f.allow = 'encrypted-media; picture-in-picture; web-share';
+        f.allowFullscreen = true;
+        f.referrerPolicy = 'strict-origin-when-cross-origin';
+        f.src = `https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0`;
+        return f;
+      }));
       msg.textContent = (st.done[q.id] ? '正解！ ' : '') + `答えは「${q.secret.cells}」`;
       return;
     }
