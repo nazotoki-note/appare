@@ -61,20 +61,21 @@ section { min-height: 100svh; padding: max(28px, 4svh) 14px; }
 .step.on { opacity: 1; transition: opacity .6s; }
 .sheet img { display: block; width: 100%; height: auto; }
 
-.panel { overflow-anchor: none; padding: 18px 12px 12px; display: grid; gap: 12px; justify-items: center; }
+.panel { overflow-anchor: none; padding: 18px 12px 16px; display: grid; gap: 12px; justify-items: center; }
 .panel > * { width: min(100%, 520px); margin: 0; }
 form { display: flex; gap: 8px; }
 input { flex: 1; min-width: 0; height: 52px; padding: 0 16px; border: 2px solid var(--d); border-radius: 12px; background: #fff; font-weight: 700; }
 input::placeholder { color: #75686a; font-weight: 500; opacity: 1; }
 .btn { min-height: 52px; padding: 0 24px; border: 0; border-radius: 12px; background: var(--d); color: #fff; font-weight: 900; }
-.text { min-height: 48px; padding: 0 18px; border: 2px solid var(--d); border-radius: 12px; background: #fff; color: var(--d); font-weight: 900; }
-.row { display: flex; gap: 10px; }
-.row .text { flex: 1; padding: 0 6px; }
-.text:disabled { border-color: transparent; background: none; box-shadow: none; opacity: .75; transform: none; }
+.tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.tab { min-height: 46px; padding: 0; border: 2px solid var(--d); border-radius: 10px; background: #fff; color: var(--d); font-size: .88rem; font-weight: 900; white-space: nowrap; }
+.tab[aria-pressed=true] { background: var(--d); color: #fff; box-shadow: none; transform: translateY(4px); }
+.tab:disabled { opacity: .35; box-shadow: none; }
 .msg { font-weight: 700; text-align: center; text-wrap: balance; }
 .msg.ok { font-size: 1.35rem; font-weight: 900; color: var(--d); }
 .notes { padding: 0; list-style: none; display: grid; gap: 10px; }
 .notes p { margin: 0; text-wrap: pretty; }
+.word { white-space: nowrap; }
 .notes b { font-weight: 900; color: var(--d); }
 .sofar { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 8px; text-align: center; font-size: .95rem; }
 form.ng { animation: shake .35s; }
@@ -82,9 +83,9 @@ form.ng { animation: shake .35s; }
 
 
 /* ボタンは下に厚みを付けて、押すと沈む */
-.btn, .text, .intro, .last { box-shadow: 0 4px 0 color-mix(in srgb, var(--d) 38%, #fff); transition: transform .08s, box-shadow .08s; }
+.btn, .tab, .intro, .last { box-shadow: 0 4px 0 color-mix(in srgb, var(--d) 38%, #fff); transition: transform .08s, box-shadow .08s; }
 .btn { box-shadow: 0 4px 0 color-mix(in srgb, var(--d) 65%, #000); }
-.btn:active, .text:active, .intro:active, .last:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
+.btn:active, .tab:active, .intro:active, .last:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
 
 .up { position: fixed; right: 16px; bottom: 16px; width: 46px; height: 46px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px #43302f40; display: grid; place-items: center; }
 .up svg { width: 24px; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }

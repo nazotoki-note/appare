@@ -27,7 +27,12 @@
   };
   const rich = (tag, text) => {
     const e = el(tag);
-    text.split('**').forEach((t, i) => t && e.append(i % 2 ? el('b', '', t) : t));
+    // 「えす」のような短い言葉は、途中で改行しない
+    const parts = t => t.split(/(「[^」]{1,7}」)/).map(w => w[0] === '「' ? el('span', 'word', w) : w);
+    text.split('**').forEach((t, i) => {
+      if (!t) return;
+      if (i % 2) { const b = el('b'); b.append(...parts(t)); e.append(b); } else e.append(...parts(t));
+    });
     return e;
   };
   const button = (cls, text, fn) => {
@@ -99,10 +104,12 @@
     draw(q);
   }
 
-  const steps = q => q.box.querySelectorAll('.step').forEach((s, i) => s.classList.toggle('on', !q.view && i < (st.hints[q.id] || 0)));
+  // q.view は今見ているもの。0 が問題、1〜 がヒント、END が解説
+  const END = -1;
+  const steps = q => q.box.querySelectorAll('.step').forEach((s, i) => s.classList.toggle('on', i < q.view));
 
   function solved(q) {
-    q.view = true;
+    q.view = END;
     save();
     draw(q);
     members();
@@ -112,10 +119,10 @@
     q.box.querySelector('.sheet').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
-  // 解答欄とボタンはいつも同じ場所に置き、その下に解説を出す。ヒントは絵の中に入る（q.view が true なら解説）
+  // 解答欄とボタンはいつも同じ場所に置き、その下に解説を出す。ヒントは絵の中に入る
   function draw(q) {
     const sheet = q.box.querySelector('.sheet'), panel = q.box.querySelector('.panel');
-    q.view = opened(q) && q.view !== false;
+    q.view ??= opened(q) ? END : st.hints[q.id] || 0;
 
     const form = el('form'), input = el('input');
     input.type = 'text';
@@ -129,30 +136,33 @@
     msg.setAttribute('role', 'status');
     exp.append(...q.secret.exp.map(t => rich('p', t)));
 
-    const show = button('text show', '', () => {
-      if (q.view) { q.view = false; look(); } else { st.seen[q.id] = 1; solved(q); }
-    });
-    const more = button('text', '', () => {
-      const n = st.hints[q.id] || 0;
-      if (!q.view || !n) st.hints[q.id] = Math.min(n + 1, q.h.length);
-      q.view = false;
-      save();
-      look();
-      $('reset').hidden = false;
-    });
+    // 問題・ヒント1〜・解説を並べる。ヒントは順番に開き、開いたものにはいつでも戻れる
+    const tabs = el('div', 'tabs');
+    const tab = (text, view) => {
+      const b = button('tab', text, () => {
+        if (view === END) { if (q.view !== END) { st.seen[q.id] = 1; solved(q); } return; }
+        q.view = view;
+        if (view > (st.hints[q.id] || 0)) { st.hints[q.id] = view; save(); $('reset').hidden = false; }
+        look();
+      });
+      b.view = view;
+      tabs.append(b);
+    };
+    tab('問題', 0);
+    q.h.forEach((_, i) => tab('ヒント' + (i + 1), i + 1));
+    tab('解説', END);
 
     const look = () => {
-      const n = Math.min(st.hints[q.id] || 0, q.h.length);
-      sheet.classList.toggle('open', q.view);
-      msg.className = q.view ? 'msg ok' : 'msg';
-      msg.textContent = q.view ? (st.done[q.id] ? '正解！ ' : '') + `答えは「${q.secret.cells}」` : '';
-      msg.hidden = !q.view;
-      exp.hidden = !q.view;
+      const end = q.view === END;
+      sheet.classList.toggle('open', end);
       steps(q);
-      more.textContent = n && !q.view ? '次のヒントを見る' : 'ヒントを見る';
-      more.disabled = !q.view && n >= q.h.length;
-      if (more.disabled) more.textContent = 'ヒントはここまで';
-      show.textContent = q.view ? '問題に戻る' : '答えと解説を見る';
+      msg.className = end ? 'msg ok' : 'msg';
+      msg.textContent = end ? (st.done[q.id] ? '正解！ ' : '') + `答えは「${q.secret.cells}」` : '';
+      msg.hidden = exp.hidden = !end;
+      for (const b of tabs.children) {
+        b.setAttribute('aria-pressed', b.view === q.view);
+        b.disabled = b.view > (st.hints[q.id] || 0) + 1;
+      }
     };
 
     form.onsubmit = e => {
@@ -161,8 +171,7 @@
       if (!v) { input.focus(); return; }
       if (q.secret.ok.map(norm).includes(v)) { st.done[q.id] = 1; input.blur(); solved(q); return; }
       const near = Object.entries(q.secret.near).find(([k]) => norm(k) === v);
-      q.view = false;
-      look();
+      if (q.view === END) { q.view = st.hints[q.id] || 0; look(); }
       msg.textContent = near ? near[1] : 'ちがうようです。もう一度考えてみましょう。';
       msg.hidden = false;
       form.classList.remove('ng');
@@ -171,9 +180,7 @@
       input.select();
     };
 
-    const row = el('div', 'row');
-    row.append(more, show);
-    panel.replaceChildren(form, row, msg, exp);
+    panel.replaceChildren(form, tabs, msg, exp);
     look();
 
     // 最終問題には、ここまでに出た答えを並べておく
