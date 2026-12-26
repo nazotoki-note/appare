@@ -193,12 +193,13 @@
     }
   }
 
-  // 画面の中央にある問題の色を、背景にする。最終問題は、解くとくもりが晴れる
+  // 今見ている問題の色を、背景にする。最終問題は、解くとくもりが晴れる
   const bg = document.querySelectorAll('.bg i');
   let here = null, color = '', side = 0;
   function paint() {
     const q = here, c = !q ? '#ffffff' : !q.last ? q.color : opened(q) ? '#5cbdf2' : '#c5cfd8';
-    $('up').hidden = !q;
+    $('nav').hidden = !q;
+    $('next').disabled = !!q && q.last;
     if (c === color) return;
     color = c;
     side = 1 - side;
@@ -213,7 +214,7 @@
     if (!hit) return;
     here = Q.find(q => q.box === hit.target) || null;
     paint();
-  }, { rootMargin: '-50% 0px -50% 0px' });
+  }, { root: $('quiz'), rootMargin: '0px -50% 0px -50%' });
 
   // トップの枠。1周を9等分して、上の中央のれいから右回りに、顔の並びと同じ順
   const RIM = Q.filter(q => !q.last).map(q => q.color);
@@ -224,6 +225,15 @@
       `<path d="${d}" stroke="${c}" stroke-width="${t}" stroke-dasharray="${part} ${part * 8}" stroke-dashoffset="${part * (0.5 - i)}"/>`).join('');
   }).observe($('top'));
 
+  // 前・次。PCでは左右のキーでも動く
+  const turn = d => $('quiz').scrollBy({ left: d * $('quiz').clientWidth, behavior: 'smooth' });
+  $('prev').onclick = () => turn(-1);
+  $('next').onclick = () => turn(1);
+  addEventListener('keydown', e => {
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (d && !e.repeat && !e.target.matches('input') && !$('about').open) { e.preventDefault(); turn(d); }
+  });
+
   $('intro').onclick = () => $('about').showModal();
   $('about').onclick = e => { if (e.target === $('about')) $('about').close(); };
 
@@ -232,7 +242,7 @@
     save();
     for (const q of Q) { q.view = undefined; const i = q.box.querySelector('input'); if (i) i.value = ''; draw(q); }
     members();
-    scrollTo(0, 0);
+    $('quiz').scrollTo(0, 0);
   });
 
   Q.forEach(build);
