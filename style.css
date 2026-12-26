@@ -86,7 +86,7 @@ section { padding: 14px 14px 24px; }
 .board.red .dim { fill: #b3a6a6; }
 .sheet img { display: block; width: 100%; height: auto; }
 
-.panel { overflow-anchor: none; padding: 14px 12px 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; justify-items: center; }
+.panel { overflow-anchor: none; padding: 12px 12px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; justify-items: center; }
 .panel > * { width: min(100%, 520px); margin: 0; }
 form { display: flex; gap: 8px; }
 input { flex: 1; min-width: 0; height: 52px; padding: 0 16px; border: 2px solid var(--d); border-radius: 12px; background: #fff; font-weight: 700; }
@@ -98,10 +98,15 @@ input::placeholder { color: #75686a; font-weight: 500; opacity: 1; }
 .tab:disabled { opacity: .35; box-shadow: none; }
 .msg { font-weight: 700; text-align: center; text-wrap: balance; }
 .msg.ok { font-size: 1.35rem; font-weight: 900; color: var(--d); }
-.notes { padding: 0; list-style: none; display: grid; gap: 10px; }
-.notes p { margin: 0; text-wrap: pretty; }
+.notes { padding: 0 0 6px; display: grid; gap: 14px; }
+/* 1文ごとに行を変え、折り返しは言葉の区切り（app.js の rich）だけ */
+.notes p { margin: 0; line-height: 1.8; }
+.line { display: block; }
 .word { white-space: nowrap; }
-.notes b { font-weight: 900; color: var(--d); }
+.notes b { font-weight: 700; color: var(--d); }
+.notes .key { color: var(--ink); background: linear-gradient(transparent 58%, color-mix(in srgb, var(--q) 32%, #fff) 58%, color-mix(in srgb, var(--q) 32%, #fff) 92%, transparent 92%); }
+.notes .gray { color: #6e6e79; }
+.notes .ans { font-size: 1.15em; font-weight: 900; line-height: 1.4; }
 form.ng { animation: shake .35s; }
 @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
 

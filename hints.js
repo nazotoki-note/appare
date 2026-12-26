@@ -21,13 +21,13 @@
   const PINK = '#EE629E', GRAY = '#8C8C96';
   const cross = (x, y, t = 0, r = 17) => `<path d="M${x - r} ${y - r}l${2 * r} ${2 * r}m0-${2 * r}l-${2 * r} ${2 * r}" fill="none" stroke="${RED}" stroke-width="9" stroke-linecap="round" ${at(t)}/>`;
   const bad = (x, y, t) => `<rect x="${x - 43}" y="${y - 43}" width="86" height="86" rx="16" fill="${RED}" fill-opacity=".12" stroke="${RED}" stroke-width="5" ${at(t, 'fade')}/>`;
-  const cutline = (x, a, b, t) => `<path d="M${x} ${a}V${b}" fill="none" stroke="${RED}" stroke-width="9" stroke-linecap="round" ${at(t, 'grow')}/>`;
+  const cutline = (x, a, b, t) => `<path d="M${x} ${a}V${b}" fill="none" stroke="${RED}" stroke-width="5" stroke-linecap="round" ${at(t, 'grow')}/>`;
   const chip = (s, x, y, c, t = 0, r = 25) => `<g ${at(t)}><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><text x="${x}" y="${y}" font-size="${r * 1.5}" fill="#fff">${s}</text></g>`;
 
   // りさの丸の上に並べる文字。丸より広く並べて、細い線で丸とつなぐ
   const risa = (side, i) => side ? [530 + i * 38, 578 + i * 28.3] : [147 + i * 38, 181 + i * 28.3];
   const stem = (side, i, t) => { const [x, d] = risa(side, i); return line(`M${x} 176L${d} 205`, t, 'opacity=".45"'); };
-  const slot = (side, i, t) => stem(side, i, t) + `<rect x="${risa(side, i)[0] - 16}" y="134" width="32" height="38" rx="6" fill="#fff" stroke="${RED}" stroke-width="3" stroke-dasharray="5 4" ${at(t, 'fade')}/>`;
+  const slot = (side, i, t) => stem(side, i, t) + `<rect x="${risa(side, i)[0] - 17.5}" y="131" width="35" height="43" rx="6" fill="#ffe1e6" ${at(t, 'fade')}/>`;
   const word = (side, s, start, t, o = {}) => [...s].map((c, k) => (o.bare ? '' : stem(side, start + k, t)) + T(c, risa(side, start + k)[0], 153, { size: 36, t: t + k * .1, ...o })).join('');
 
   window.HINTS = {
@@ -51,12 +51,13 @@
           .map(([c, x, y], i) => T(c, x, y, { size: 52, color: '#8b8399', t: i * .12 })).join('')
         + cross(315, 463, 1) + cross(777, 540, 1.3) + T('名前は入らない', 330, 636, { size: 48, t: 1.7 }) + '</g>',
       box(552, 336, 85, 85) + T('ぶ', 594, 378, { size: 54, from: [113, 380], t: .1 }) + box(552, 176, 85, 85, .5) + T('ー', 594, 218, { size: 54, from: [113, 380], t: .6 })
-        + box(182, 497, 86, 85, 1) + T('け', 225, 540, { size: 54, from: [113, 380], t: 1.1 }),
-      [[456, 158, 278], [456, 318, 438], [547, 480, 600]].map(([x, a, b], i) => cutline(x, a, b, i * .3)).join(''),
+        + box(182, 497, 86, 85, 1) + T('け', 225, 540, { size: 54, from: [113, 380], t: 1.1 })
+        + [[456, 158, 278], [456, 318, 438], [547, 480, 600]].map(([x, a, b], i) => cutline(x, a, b, 1.4 + i * .3)).join(''),
+      T('北', 361, 141, { size: 50 }) + T('七', 361, 299, { size: 50, t: .4 }),
     ],
     rea: [
       // 扇は、解説画像にある本物のロゴの形をそのまま使う
-      `<rect x="400" y="288" width="105" height="82" fill="#fff" ${at(0, 'fade')}/><g ${at(.2)}><svg x="400" y="288" width="105" height="82" viewBox="400 288 105 82"><image href="images/kaisetsu/rea_s.webp" width="1000" height="709"/></svg></g>`,
+      `<rect x="400" y="288" width="105" height="82" fill="#fff" ${at(0, 'fade')}/><g ${at(.2)}><svg x="400" y="288" width="105" height="82" viewBox="400 288 105 82"><image href="images/kaisetsu/rea_s.webp" width="1000" height="709"/></svg></g>` + box(400, 290, 105, 78, .6),
       ['お', 'う', 'き'].map((c, i) => dot(c, 654.5 + i * 46.8, 414, 19, { size: 36, t: i * .15 })).join('')
         + dot('お', 677, 172, 18, { size: 34, t: .7 }) + dot('う', 721, 172, 18, { size: 34, t: .85 }) + dot('き', 643, 220, 18, { size: 34, t: 1 })
         + ['お', 'う', 'き'].map((c, i) => dot(c, 373 + i * 47, 515, 19, { size: 36, t: 1.3 + i * .15 })).join('') + dot('う', 551, 622, 20, { size: 36, t: 2 }),

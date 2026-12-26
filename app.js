@@ -25,14 +25,34 @@
     if (text != null) e.textContent = text;
     return e;
   };
+  // 解説の文。1文ごとに行を変え、折り返しは言葉の区切りだけにする（「」や（）の中と、「です」の前では折り返さない）
+  // ==気づき== **入る言葉** !!答え!! ~~灰色~~
+  const KIND = { '==': 'key', '**': 'in', '!!': 'ans', '~~': 'gray' };
+  const splits = (a, b) => !!a && a + b !== 'り出' && (a === '、' ? true : a === '」' ? b === '「' : /[ぁ-ん]/.test(a) && !/[ぁ-んー、。！（）」]/.test(b));
   const rich = (tag, text) => {
     const e = el(tag);
-    // 「えす」のような短い言葉は、途中で改行しない
-    const parts = t => t.split(/(「[^」]{1,7}」)/).map(w => w[0] === '「' ? el('span', 'word', w) : w);
-    text.split('**').forEach((t, i) => {
-      if (!t) return;
-      if (i % 2) { const b = el('b'); b.append(...parts(t)); e.append(b); } else e.append(...parts(t));
-    });
+    for (const line of text.match(/[^。]+。?/g)) {
+      const row = el('span', 'line');
+      let word = el('span', 'word'), kind = null, prev = '', depth = 0, b = null;
+      row.append(word);
+      for (let i = 0; i < line.length; i++) {
+        const mark = KIND[line.slice(i, i + 2)];
+        if (mark) { kind = kind ? null : mark; b = null; i++; continue; }
+        const c = line[i];
+        if (!depth && splits(prev, c)) {
+          word = el('span', 'word');
+          b = null;
+          row.append('\u200b', word);
+        }
+        if (/[「（]/.test(c)) depth++;
+        if (/[」）]/.test(c)) depth--;
+        if (kind && !b) word.append(b = el('b', kind));
+        (b || word).append(c);
+        prev = c;
+      }
+      row.normalize();
+      e.append(row);
+    }
     return e;
   };
   const button = (cls, text, fn) => {
@@ -128,7 +148,7 @@
     q.box.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
   }
 
-  // 解答欄とボタンはいつも同じ場所に置き、その下に解説を出す。ヒントは絵の中に入る
+  // 絵のすぐ下にボタン、その下に解答欄を置く。解説のときは、解答欄の代わりに文を出す。ヒントは絵の中に入る
   function draw(q) {
     const sheet = q.box.querySelector('.sheet'), panel = q.box.querySelector('.panel');
     q.view ??= opened(q) ? END : Math.min(st.hints[q.id] || 0, q.h.length);
@@ -163,6 +183,8 @@
     tab('問題', 0);
     q.h.forEach((_, i) => tab('ヒント' + (i + 1), i + 1));
     tab('解説', END);
+    // 押しまちがいで答えが見えないよう、まだ開いていない解説は2回押してもらう
+    if (!opened(q)) twice(tabs.lastChild, '見る？', tabs.lastChild.onclick);
 
     if (q.last) board(q);
     const look = () => {
@@ -177,6 +199,7 @@
       msg.className = end ? 'msg ok' : 'msg';
       msg.textContent = end ? (st.done[q.id] ? '正解！ ' : '') + `答えは「${q.secret.cells}」` : '';
       msg.hidden = exp.hidden = !end;
+      form.hidden = end; // 解説では入力欄を消して、文を上に詰める
       for (const b of tabs.children) {
         b.setAttribute('aria-pressed', b.view === q.view);
         b.disabled = b.view > (st.hints[q.id] || 0) + 1;
@@ -198,7 +221,7 @@
       input.select();
     };
 
-    panel.replaceChildren(form, tabs, msg, exp);
+    panel.replaceChildren(tabs, form, msg, exp);
     look();
     reach();
   }
