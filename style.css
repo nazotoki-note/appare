@@ -62,8 +62,10 @@ section { padding: 14px 14px 24px; }
 .sheet { display: grid; }
 .sheet img { grid-area: 1 / 1; }
 /* 解くと、同じ絵の中に答えが浮かぶ */
+/* 見えていない絵や、上に重ねた文字は、長押しでつかまらないようにする（問題を保存したのに解説が保存されるため） */
 .kaisetsu { opacity: 0; transition: opacity .6s; }
-.open .kaisetsu { opacity: 1; }
+.kaisetsu, .sheet svg { pointer-events: none; }
+.open .kaisetsu { opacity: 1; pointer-events: auto; }
 .hint { grid-area: 1 / 1; width: 100%; height: 100%; overflow: hidden; }
 .hint text { font-weight: 700; text-anchor: middle; dominant-baseline: central; }
 .hint .step { visibility: hidden; }
