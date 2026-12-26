@@ -9,7 +9,7 @@
   // 進み具合。done: 正解した / seen: 答えを見た / hints: 開いたヒントの数
   const blank = () => ({ done: {}, seen: {}, hints: {} });
   let st = blank();
-  try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* 保存できない環境でも遊べる */ }
+  try { const o = JSON.parse(localStorage.getItem(KEY)); for (const k in st) st[k] = o?.[k] || {}; } catch (e) { /* 保存できない環境でも遊べる */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 同上 */ } };
   const opened = q => !!(st.done[q.id] || st.seen[q.id]);
 
@@ -44,10 +44,12 @@
   // 取り消せない操作は、同じボタンを2回押してもらう
   const twice = (b, ask, fn) => {
     const text = b.textContent;
+    let timer = 0;
+    const back = () => { clearTimeout(timer); b.textContent = text; };
     b.onclick = () => {
-      if (b.textContent === ask) { b.textContent = text; fn(); } else b.textContent = ask;
+      if (b.textContent === ask) { back(); fn(); } else { b.textContent = ask; timer = setTimeout(back, 4000); }
     };
-    b.onblur = () => { b.textContent = text; };
+    b.onblur = back; // iPhone ではボタンの blur が起きないので、4秒でも戻す
   };
 
   // 何か進んでいるときだけ「最初からやり直す」を出す
@@ -55,14 +57,21 @@
     $('reset').hidden = !Object.values(st).some(o => Object.keys(o).length);
   }
 
+  const first = Q.some(q => '#' + q.id === location.hash) ? location.hash.slice(1) : 'rei', later = [];
   // 問題（mondai）と解説（kaisetsu）の画像。画面の幅に合う大きさを読み込む
   function picture(dir, q, alt) {
     const img = el('img'), path = `images/${dir}/${q.id}`;
     img.width = 2000; img.height = 1418;
     img.decoding = 'async';
     img.sizes = '(max-width: 700px) 100vw, 940px';
-    img.srcset = `${path}_s.webp 1200w, ${path}.webp 2000w`;
-    img.src = `${path}.webp`;
+    // 今見る問題の絵を先に読み込み、出てから残りを読み込む（later）
+    const load = () => { img.srcset = `${path}_s.webp 1200w, ${path}.webp 2000w`; img.src = `${path}.webp`; };
+    // 読み込みに失敗したら、間を置いて2回まで読み直す
+    let tries = 0;
+    img.addEventListener('error', () => { if (tries++ < 2) setTimeout(() => { img.srcset = ''; img.src = `${path}_s.webp?r=${tries}`; }, 1500 * tries); });
+    if (q.id !== first) later.push(load);
+    else if (dir === 'kaisetsu') later.unshift(load);
+    else { img.onload = img.onerror = () => later.splice(0).forEach(f => f()); load(); }
     img.alt = alt;
     return img;
   }
@@ -116,7 +125,7 @@
     draw(Q.find(o => o.last));
     paint();
     // 下を読んでいたときは、絵が見える所まで戻す（縦にだけ動かす）
-    q.box.scrollTo({ top: 0, behavior: 'smooth' });
+    q.box.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
   }
 
   // 解答欄とボタンはいつも同じ場所に置き、その下に解説を出す。ヒントは絵の中に入る
@@ -130,6 +139,8 @@
     input.placeholder = `${q.n}文字の答え`;
     input.setAttribute('aria-label', q.name + 'の答え');
     input.autocomplete = 'off'; input.autocapitalize = 'off'; input.spellcheck = false; input.enterKeyHint = 'done';
+    // 変換を決めるEnterでは送らない
+    input.onkeydown = e => { if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229)) e.preventDefault(); };
     form.append(input, el('button', 'btn', '答える'));
 
     const msg = el('p', 'msg'), exp = el('div', 'notes');
@@ -179,7 +190,7 @@
       if (q.secret.ok.map(norm).includes(v)) { st.done[q.id] = 1; input.blur(); solved(q); return; }
       const near = Object.entries(q.secret.near).find(([k]) => norm(k) === v);
       if (q.view === END) { q.view = st.hints[q.id] || 0; look(); }
-      msg.textContent = near ? near[1] : 'ちがうようです。もう一度考えてみましょう。';
+      msg.textContent = near ? near[1] : 'ちがうようです。';
       msg.hidden = false;
       form.classList.remove('ng');
       void form.offsetWidth;
@@ -189,19 +200,24 @@
 
     panel.replaceChildren(form, tabs, msg, exp);
     look();
-
+    reach();
   }
 
   const icons = () => $('bar').querySelectorAll('a');
 
   // 今見ている問題の色を、背景にする。最終問題は、解くとくもりが晴れる
   const bg = document.querySelectorAll('.bg i');
+  // 見えていない問題の欄へ、キーボードの「次へ」やTabで飛ばないようにする
+  function reach() {
+    for (const q of Q) q.box?.querySelectorAll('input, button').forEach(e => { e.tabIndex = q === here ? 0 : -1; });
+  }
   let here = null, color = '', side = 0, after = 0, moving = 0, trip = 0;
   function paint() {
+    reach();
     const q = here, c = !q ? '#ffffff' : !q.last ? q.color : opened(q) ? '#5cbdf2' : '#c5cfd8';
     $('prev').disabled = !q;
     $('next').disabled = !!q && q.last;
-    for (const a of icons()) a.toggleAttribute('aria-current', a.hash === '#' + (q ? q.id : 'top'));
+    for (const a of icons()) a.hash === '#' + (q ? q.id : 'top') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
     $('mark').style.background = q ? q.color : '#43302f';
     if (c === color) return;
     color = c;
@@ -216,10 +232,22 @@
     bg[side].classList.add('on');
     bg[1 - side].classList.remove('on');
   }
+  // 今の問題をURLに残す。押して移ったときだけ、ブラウザの「戻る」で戻れるようにする
+  function url(push) {
+    const hash = '#' + (here ? here.id : 'top');
+    if (hash !== (location.hash || '#top')) history[push ? 'pushState' : 'replaceState'](null, '', hash);
+  }
+  // 動き終わったら、実際に止まった所に合わせる（途中で指でめくったとき）
+  function settle() {
+    moving = 0;
+    const q = Q[Math.round($('quiz').scrollLeft / wide()) - 1] || null;
+    if (q !== here) { here = q; url(false); paint(); }
+  }
   const watch = new IntersectionObserver(list => {
     const hit = list.filter(e => e.isIntersecting).pop();
     if (!hit || moving) return;
     here = Q.find(q => q.box === hit.target) || null;
+    url(false);
     paint();
   }, { root: $('quiz'), rootMargin: '0px -50% 0px -50%' });
 
@@ -238,7 +266,9 @@
   // 1画面の幅。125%表示などでは半端な数になる。丸めると、止まる瞬間にずれる
   const wide = () => $('quiz').getBoundingClientRect().width;
   const shift = e => new DOMMatrix(getComputedStyle(e).transform).m41;
+  const away = () => { if (document.activeElement?.matches('input')) document.activeElement.blur(); };
   function go(n) {
+    away();
     const z = $('quiz'), w = wide(), pages = [...z.children], mark = $('mark');
     n = Math.min(Math.max(n, 0), pages.length - 1);
     const was = z.scrollLeft - shift(pages[0]), line = shift(mark), far = Math.abs(n - was / w);
@@ -250,6 +280,7 @@
     z.scrollLeft = n * w;
     slide();
     here = Q[n - 1] || null;
+    url(true);
     paint();
     const run = (e, x) => {
       e.getAnimations().forEach(a => a instanceof CSSTransition || a.cancel());
@@ -260,14 +291,15 @@
     run(mark, line);
     last.onfinish = () => {
       if (id !== trip) return;
-      moving = 0;
       z.style.scrollSnapType = '';
+      settle();
     };
   }
   // アイコン・矢印・キーは、少し横へ動きながら消えて、次が同じ向きに動きながら出る。
   // 背景の色は動かさない（色が横に走ると、ちかちかするため）
   let goal = 0;
-  function fade(n) {
+  function fade(n, push = true) {
+    away();
     const z = $('quiz'), mark = $('mark'), now = moving ? goal : Math.round(z.scrollLeft / wide());
     n = Math.min(Math.max(n, 0), z.children.length - 1);
     if (n === now) return;
@@ -285,10 +317,11 @@
       z.children[n].scrollTop = 0;
       slide();
       here = Q[n - 1] || null;
+      url(push);
       paint();
       mark.animate([{ transform: `translateX(${line}px)` }, { transform: `translateX(${shift(mark)}px)` }], { duration: calm.matches ? 0 : 380, easing: 'ease-out' });
       out.cancel();
-      z.animate({ opacity: [0, 1], transform: [`translateX(${step}px)`, 'none'] }, { duration: calm.matches ? 0 : 380, easing: 'cubic-bezier(.2, .7, .3, 1)' }).onfinish = () => { if (id === trip) moving = 0; };
+      z.animate({ opacity: [0, 1], transform: [`translateX(${step}px)`, 'none'] }, { duration: calm.matches ? 0 : 380, easing: 'cubic-bezier(.2, .7, .3, 1)' }).onfinish = () => { if (id === trip) settle(); };
     };
   }
   // 流れている途中に指やホイールで触ったら、行き先に着いた状態にしてから渡す
@@ -323,7 +356,6 @@
     if (!a) return;
     e.preventDefault();
     (a.classList.contains('intro') ? go : fade)([...icons()].findIndex(o => o.hash === a.hash));
-    history.replaceState(null, '', a.hash);
   });
 
   twice($('reset'), 'もう一度押すと消えます', () => {
@@ -337,7 +369,9 @@
 
   Q.forEach(build);
   progress();
-  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  const page = () => [...icons()].findIndex(a => a.hash === location.hash);
+  if (page() > 0) { $('quiz').scrollLeft = page() * wide(); here = Q[page() - 1]; }
+  addEventListener('popstate', () => fade(Math.max(page(), 0), false));
   paint();
   [$('top'), ...Q.map(q => q.box)].forEach(e => watch.observe(e));
 })();
