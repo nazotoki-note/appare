@@ -98,7 +98,8 @@
     members();
     draw(Q.find(o => o.last));
     paint();
-    q.box.querySelector('.card').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    // 絵が画面からはみ出しているときだけ、見える所まで動かす
+    q.box.querySelector('.sheet').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
   function draw(q, fresh) {
@@ -157,7 +158,7 @@
     hint();
     const row = el('div', 'row');
     row.append(more, show);
-    panel.replaceChildren(form, msg, hints, row);
+    panel.replaceChildren(form, row, msg, hints);
 
     // 最終問題には、ここまでに出た答えを並べておく
     const got = q.last ? Q.filter(o => !o.last && opened(o)) : [];

@@ -49,7 +49,8 @@ dialog .links a { padding: 8px 0; color: inherit; font-weight: 700; text-underli
 dialog .note { margin: 18px 0 0; font-size: .85rem; text-align: center; }
 
 /* 問題。白いふちで背景と分ける */
-section { min-height: 100svh; display: grid; align-content: center; padding: 28px 14px; }
+/* 上から並べる。ヒントや解説で下が伸びても、絵は動かない */
+section { min-height: 100svh; padding: max(28px, 4svh) 14px; }
 .card { width: min(100%, 940px, max(460px, (100svh - 220px) * 1.41)); margin: 0 auto; padding: 8px; background: #fff; }
 .sheet { display: grid; }
 .sheet img { grid-area: 1 / 1; }
@@ -58,7 +59,7 @@ section { min-height: 100svh; display: grid; align-content: center; padding: 28p
 .open .kaisetsu { opacity: 1; }
 .sheet img { display: block; width: 100%; height: auto; }
 
-.panel { padding: 18px 12px 12px; display: grid; gap: 12px; justify-items: center; }
+.panel { overflow-anchor: none; padding: 18px 12px 12px; display: grid; gap: 12px; justify-items: center; }
 .panel > * { width: min(100%, 520px); margin: 0; }
 form { display: flex; gap: 8px; }
 input { flex: 1; min-width: 0; height: 52px; padding: 0 16px; border: 2px solid var(--d); border-radius: 12px; background: #fff; font-weight: 700; }
@@ -87,5 +88,5 @@ form.ng { animation: shake .35s; }
 .up { position: fixed; right: 16px; bottom: 16px; width: 46px; height: 46px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px #43302f40; display: grid; place-items: center; }
 .up svg { width: 24px; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
-@media (max-width: 480px) { header { padding-inline: 29px; } section { min-height: 76svh; padding-inline: 10px; } .card { padding: 6px; } }
+@media (max-width: 480px) { header { padding-inline: 29px; } section { min-height: 0; padding: 64px 10px; } .card { padding: 6px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
