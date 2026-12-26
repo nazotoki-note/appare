@@ -85,10 +85,11 @@
 
   // q.view は今見ているもの。0 が問題、1〜 がヒント、END が解説
   const END = -1;
-  // 絵の上に描いたヒント（hints.js）。動きは、初めて開いたときだけ
+  // 絵の上に描いたヒント（hints.js）。動きは、ヒントのボタンを押すたびに流す
   const steps = q => q.box.querySelectorAll('.step').forEach((s, i) => {
-    s.classList.toggle('new', !!q.fresh && i === q.view - 1);
-    s.classList.toggle('on', i < q.view);
+    s.classList.remove('new');
+    if (q.fresh && i === q.view - 1) { void s.getBoundingClientRect(); s.classList.add('new'); }
+    s.classList.toggle('on', i < q.view && (i === q.view - 1 || !s.querySelector('.only')));
     s.parentNode.classList.toggle('s' + (i + 1), i < q.view);
   });
 
@@ -101,7 +102,7 @@
     sheet.insertAdjacentHTML('beforeend', '<svg class="board" viewBox="0 0 1000 709" aria-hidden="true">' + ORDER.map((id, i) => {
       const o = Q.find(p => p.id === id);
       return !opened(o) ? '' : [...o.secret.cells].map((c, k) => {
-        const x = 100 + i * 100, y = 512 + k * 32;
+        const x = 100 + i * 100, y = 512 + k * (o.n > 5 ? 32 : 39); // 6文字のハートビートだけ詰める
         return `<text x="${x}" y="${y}"${i < 5 ? ` class="${k === o.mark ? 'hit' : 'dim'}"` : ''}${c === 'ー' ? ` transform="rotate(90 ${x} ${y})"` : ''}>${c}</text>`;
       }).join('');
     }).join('') + '</svg>');
@@ -121,7 +122,7 @@
   // 解答欄とボタンはいつも同じ場所に置き、その下に解説を出す。ヒントは絵の中に入る
   function draw(q) {
     const sheet = q.box.querySelector('.sheet'), panel = q.box.querySelector('.panel');
-    q.view ??= opened(q) ? END : st.hints[q.id] || 0;
+    q.view ??= opened(q) ? END : Math.min(st.hints[q.id] || 0, q.h.length);
 
     const form = el('form'), input = el('input');
     input.type = 'text';
@@ -141,7 +142,7 @@
       const b = button('tab', text, () => {
         if (view === END) { if (q.view !== END) { st.seen[q.id] = 1; solved(q); } return; }
         q.view = view;
-        q.fresh = view > (st.hints[q.id] || 0);
+        q.fresh = view > 0;
         if (view > (st.hints[q.id] || 0)) { st.hints[q.id] = view; save(); $('reset').hidden = false; }
         look();
       });
@@ -165,10 +166,6 @@
       msg.className = end ? 'msg ok' : 'msg';
       msg.textContent = end ? (st.done[q.id] ? '正解！ ' : '') + `答えは「${q.secret.cells}」` : '';
       msg.hidden = exp.hidden = !end;
-      if (q.last && q.view > 0 && !Q.every(o => o.last || opened(o))) {
-        msg.textContent = '解いた問題の答えだけ並びます。';
-        msg.hidden = false;
-      }
       for (const b of tabs.children) {
         b.setAttribute('aria-pressed', b.view === q.view);
         b.disabled = b.view > (st.hints[q.id] || 0) + 1;
@@ -248,6 +245,7 @@
     if (far < .01) return;
     const id = ++trip;
     moving = 1;
+    goal = n;
     z.style.scrollSnapType = 'none';
     z.scrollLeft = n * w;
     slide();
@@ -266,11 +264,38 @@
       z.style.scrollSnapType = '';
     };
   }
+  // アイコン・矢印・キーは、少し横へ動きながら消えて、次が同じ向きに動きながら出る。
+  // 背景の色は動かさない（色が横に走ると、ちかちかするため）
+  let goal = 0;
+  function fade(n) {
+    const z = $('quiz'), mark = $('mark'), now = moving ? goal : Math.round(z.scrollLeft / wide());
+    n = Math.min(Math.max(n, 0), z.children.length - 1);
+    if (n === now) return;
+    const id = ++trip, seen = getComputedStyle(z).opacity, line = shift(mark), x = shift(z);
+    const step = Math.sign(n - now) * Math.min(90, wide() * .14);
+    moving = 1;
+    goal = n;
+    z.getAnimations().forEach(a => a.cancel());
+    const out = z.animate({ opacity: [seen, 0], transform: [`translateX(${x}px)`, `translateX(${-step}px)`] }, { duration: calm.matches ? 0 : 200, easing: 'ease-in', fill: 'forwards' });
+    out.onfinish = () => {
+      if (id !== trip) return;
+      for (const e of [...z.children, mark]) e.getAnimations().forEach(a => a instanceof CSSTransition || a.cancel());
+      z.style.scrollSnapType = '';
+      z.scrollLeft = n * wide();
+      z.children[n].scrollTop = 0;
+      slide();
+      here = Q[n - 1] || null;
+      paint();
+      mark.animate([{ transform: `translateX(${line}px)` }, { transform: `translateX(${shift(mark)}px)` }], { duration: calm.matches ? 0 : 380, easing: 'ease-out' });
+      out.cancel();
+      z.animate({ opacity: [0, 1], transform: [`translateX(${step}px)`, 'none'] }, { duration: calm.matches ? 0 : 380, easing: 'cubic-bezier(.2, .7, .3, 1)' }).onfinish = () => { if (id === trip) moving = 0; };
+    };
+  }
   // 流れている途中に指やホイールで触ったら、行き先に着いた状態にしてから渡す
   for (const t of ['touchstart', 'wheel']) $('quiz').addEventListener(t, () => {
-    if (moving) for (const e of [...$('quiz').children, $('mark')]) e.getAnimations().forEach(a => a instanceof CSSTransition || a.finish());
+    if (moving) for (const e of [$('quiz'), ...$('quiz').children, $('mark')]) e.getAnimations().forEach(a => a instanceof CSSTransition || a.finish());
   }, { passive: true });
-  const turn = d => go(Math.round($('quiz').scrollLeft / wide()) + d);
+  const turn = d => fade((moving ? goal : Math.round($('quiz').scrollLeft / wide())) + d);
   $('prev').onclick = () => turn(-1);
   $('next').onclick = () => turn(1);
   addEventListener('keydown', e => {
@@ -292,12 +317,12 @@
   $('quiz').addEventListener('scroll', slide, { passive: true });
   new ResizeObserver(slide).observe($('bar'));
 
-  // 「はじめる」と上のアイコンは、横に流れて移る
+  // 「はじめる」だけは横に流して、横にめくれることを伝える
   addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
     e.preventDefault();
-    go([...icons()].findIndex(o => o.hash === a.hash));
+    (a.classList.contains('intro') ? go : fade)([...icons()].findIndex(o => o.hash === a.hash));
     history.replaceState(null, '', a.hash);
   });
 

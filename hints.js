@@ -1,6 +1,7 @@
-// 1問ずつのヒント。問題の絵（幅1000・高さ709）の上に描く。配列の1つが1段階で、前の段階は残る。
+// 1問ずつのヒント。問題の絵（幅1000・高さ709）の上に描く。配列の1つが1段階で、前の段階は残る（only を付けた段階だけは、次へ進むと消える）。
 // 考え方：絵や記号が何かが分かる → 例で決まりに気づく → 答えの段に使う。答えそのものは出さない。
-// 動きは初めて開いたときに1回だけ。t は出るまでの秒数
+// 文字を入れると番号が隠れるので、答えの段の同じ番号にも同じ文字を入れる。
+// 動きはヒントのボタンを押すたびに流れる。t は出るまでの秒数
 (() => {
   const RED = '#E0284A';
   const at = (t, cls = 'pop', more = '') => `class="${cls}" style="--t:${t}s;${more}"`;
@@ -14,11 +15,14 @@
   const box = (x, y, w, h, t = 0, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="none" stroke="${RED}" stroke-width="5" ${more} ${at(t)}/>`;
   const line = (d, t = 0, more = '') => `<path d="${d}" fill="none" stroke="${RED}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ${more} ${at(t, 'fade')}/>`;
   const art = (x, y, inner, t = 0, cls = 'pop', more = '') => `<g transform="translate(${x} ${y})"><g ${at(t, cls, more)}>${inner}</g></g>`;
-  const badge = (n, x, y, t) => `<g ${at(t)}><circle cx="${x}" cy="${y}" r="17" fill="${RED}"/><text x="${x}" y="${y}" font-size="25" fill="#fff">${n}</text></g>`;
 
   const HEART = '<path d="M0 46C-62 4-50-44-22-44-8-44 0-32 0-24 0-32 8-44 22-44 50-44 62 4 0 46Z" fill="#EE629E" stroke="#43302f" stroke-width="5" stroke-linejoin="round"/>';
-  const FAN = '<path d="M0 34L-46-8A62 62 0 0 1 46-8Z" fill="#fff" stroke="#E0284A" stroke-width="4" stroke-linejoin="round"/><path d="M-19 16A26 26 0 0 1 19 16M0 34L-25-22M0 34V-28M0 34L25-22" fill="none" stroke="#E0284A" stroke-width="3" stroke-linecap="round"/>';
   const INK = '#43302f';
+  const PINK = '#EE629E', GRAY = '#8C8C96';
+  const cross = (x, y, t = 0, r = 17) => `<path d="M${x - r} ${y - r}l${2 * r} ${2 * r}m0-${2 * r}l-${2 * r} ${2 * r}" fill="none" stroke="${RED}" stroke-width="9" stroke-linecap="round" ${at(t)}/>`;
+  const bad = (x, y, t) => `<rect x="${x - 43}" y="${y - 43}" width="86" height="86" rx="16" fill="${RED}" fill-opacity=".12" stroke="${RED}" stroke-width="5" ${at(t, 'fade')}/>`;
+  const cutline = (x, a, b, t) => `<path d="M${x} ${a}V${b}" fill="none" stroke="${RED}" stroke-width="9" stroke-linecap="round" ${at(t, 'grow')}/>`;
+  const chip = (s, x, y, c, t = 0, r = 25) => `<g ${at(t)}><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><text x="${x}" y="${y}" font-size="${r * 1.5}" fill="#fff">${s}</text></g>`;
 
   // りさの丸の上に並べる文字。丸より広く並べて、細い線で丸とつなぐ
   const risa = (side, i) => side ? [530 + i * 38, 578 + i * 28.3] : [147 + i * 38, 181 + i * 28.3];
@@ -37,57 +41,53 @@
     yume: [
       T('い', 253, 306) + T('え', 337, 306, { t: .3 }) + tile('す', 400, 306, { bg: '#d6f3e9', t: .3 })
         + T('よ', 520, 306, { t: .6 }) + T('こ', 582, 306, { t: .6 }) + T('あ', 713, 306, { t: .9 }) + T('り', 774, 306, { t: .9 }),
-      box(221, 270, 213, 72) + box(485, 270, 132, 72, .3) + box(677, 270, 134, 72, .6)
-        + T('反対', 392, 388, { size: 40, t: 1 }) + T('反対', 618, 388, { size: 40, t: 1 }) + T('反対', 812, 388, { size: 40, t: 1 }),
-      tile('の', 293, 460, { bg: '#d6f3e9' }) + tile('ー', 356, 460, { bg: '#d6f3e9', t: .2 })
-        + tile('す', 108, 612, { bg: '#d6f3e9', from: [400, 306], t: .9 }) + tile('の', 175, 612, { bg: '#d6f3e9', from: [293, 460], t: 1.1 }) + tile('ー', 243, 612, { bg: '#d6f3e9', from: [356, 460], t: 1.3 }),
+      ['す', 'の', 'ー'].map((c, i) => tile(c, 108 + i * 67.5, 612, { bg: '#d6f3e9', t: i * .2 })).join('')
+        + tile('の', 293, 460, { bg: '#d6f3e9', from: [175, 612], t: .9 }) + tile('ー', 356, 460, { bg: '#d6f3e9', from: [243, 612], t: 1.1 }),
     ],
     mei: [
-      T('ブーケ', 113, 288, { size: 46 }),
-      T('北', 360, 144, { size: 50 }) + T('7', 360, 300, { size: 56, t: .4 }),
-      `<g ${at(0)}><rect x="752" y="190" width="36" height="36" rx="8" fill="#E7DBFD" stroke="#9A70D6" stroke-width="4"/></g>` + T('日本語', 853, 208, { size: 36 })
-        + `<g ${at(.4)}><rect x="752" y="246" width="36" height="36" rx="8" fill="#FFECB0" stroke="#E5B030" stroke-width="4"/></g>` + T('カタカナ語', 885, 264, { size: 34, t: .4 })
-        + T('ー', 594, 218, { size: 54, t: .9 }) + T('す', 686, 218, { size: 54, t: 1.1 }),
-      box(552, 336, 85, 85) + T('ぶ', 594, 378, { size: 54, t: .1 }) + box(552, 176, 85, 85, .6) + box(182, 497, 86, 85, 1.2) + T('け', 225, 540, { size: 54, t: 1.3 }),
+      // 名前を当てはめても、「し」と最後のマスが合わない。ヒント2からは消える（only）
+      '<g class="only">' + bad(315, 540, 1) + bad(777, 540, 1.3)
+        + [['あ', 594, 218], ['む', 686, 218], ['れ', 594, 378], ['あ', 686, 378], ['ふ', 225, 540], ['み', 406, 540], ['や', 498, 540]]
+          .map(([c, x, y], i) => T(c, x, y, { size: 52, color: '#8b8399', t: i * .12 })).join('')
+        + cross(315, 463, 1) + cross(777, 540, 1.3) + T('名前は入らない', 330, 636, { size: 48, t: 1.7 }) + '</g>',
+      box(552, 336, 85, 85) + T('ぶ', 594, 378, { size: 54, from: [113, 380], t: .1 }) + box(552, 176, 85, 85, .5) + T('ー', 594, 218, { size: 54, from: [113, 380], t: .6 })
+        + box(182, 497, 86, 85, 1) + T('け', 225, 540, { size: 54, from: [113, 380], t: 1.1 }),
+      [[456, 158, 278], [456, 318, 438], [547, 480, 600]].map(([x, a, b], i) => cutline(x, a, b, i * .3)).join(''),
     ],
     rea: [
-      dot('お', 677, 172, 18, { size: 34 }) + dot('う', 721, 172, 18, { size: 34, t: .15 }) + dot('き', 643, 220, 18, { size: 34, t: .6 }),
-      `<rect x="404" y="292" width="97" height="69" fill="#fff" ${at(0, 'fade')}/>` + art(453, 322, FAN, .2)
-        + ['お', 'う', 'き'].map((c, i) => dot(c, 654.5 + i * 46.8, 414, 19, { size: 36, t: .8 + i * .15 }) + dot(c, 373 + i * 47, 515, 19, { size: 36, t: 1.3 + i * .15 })).join(''),
-      `<g ${at(0)}><rect x="578" y="440" width="130" height="52" rx="26" fill="#fff" stroke="${RED}" stroke-width="4"/><text x="643" y="466" font-size="42" fill="${RED}">扇子</text></g>`,
+      // 扇は、解説画像にある本物のロゴの形をそのまま使う
+      `<rect x="400" y="288" width="105" height="82" fill="#fff" ${at(0, 'fade')}/><g ${at(.2)}><svg x="400" y="288" width="105" height="82" viewBox="400 288 105 82"><image href="images/kaisetsu/rea_s.webp" width="1000" height="709"/></svg></g>`,
+      ['お', 'う', 'き'].map((c, i) => dot(c, 654.5 + i * 46.8, 414, 19, { size: 36, t: i * .15 })).join('')
+        + dot('お', 677, 172, 18, { size: 34, t: .7 }) + dot('う', 721, 172, 18, { size: 34, t: .85 }) + dot('き', 643, 220, 18, { size: 34, t: 1 })
+        + ['お', 'う', 'き'].map((c, i) => dot(c, 373 + i * 47, 515, 19, { size: 36, t: 1.3 + i * .15 })).join('') + dot('う', 551, 622, 20, { size: 36, t: 2 }),
     ],
     suzu: [
       ['あ', 'お', 'い', 'す', 'ず'].map((c, i) => T(c, 66 + i * 48.3, 548, { size: 46, t: i * .12 })).join(''),
       [['あ', 66, 66], ['い', 163, 163], ['す', 211, 211], ['す', 259, 211]].map(([c, x], i) => dot(c, x, 497, 18, { size: 34, t: i * .1 })).join('')
         + dot('い', 832, 342, 28, { from: [163, 497], t: .7 }) + dot('す', 905, 342, 28, { from: [211, 497], t: 1 })
-        + dot('あ', 758, 466, 28, { from: [66, 497], t: 1.3 }) + dot('す', 832, 466, 28, { from: [211, 497], t: 1.6 }),
-      T('大豆', 832, 262, { size: 58 }) + T('小豆', 832, 538, { size: 46, t: .5 }),
+        + dot('あ', 758, 466, 28, { from: [66, 497], t: 1.3 }) + dot('す', 832, 466, 28, { from: [211, 497], t: 1.6 })
+        + dot('い', 582, 627, 28, { t: 2.2 }) + dot('す', 652, 627, 28, { t: 2.4 }),
     ],
     ami: [
-      art(117, 322, HEART, 0, 'spin', '--r:-90deg') + art(868, 322, `<g transform="rotate(180)">${HEART}</g>`, .5, 'spin', '--r:-90deg'),
-      T('ハート', 117, 406, { size: 46 })
-        + art(868, 322, '<path d="M0-44C-6-62-34-66-42-52-30-40-12-38 0-44ZM0-44C6-62 34-66 42-52 30-40 12-38 0-44Z" fill="#6DBE6B" stroke="#43302f" stroke-width="4" stroke-linejoin="round"/>', .5)
-        + T('ピーチ', 868, 406, { size: 46, t: .5 }),
-      art(497, 318, '<path d="M0-52L12-18 46-30 24 0 52 20 16 20 8 52-8 22-42 38-24 6-54-10-18-16Z" fill="#FFD84A" stroke="#43302f" stroke-width="5" stroke-linejoin="round"/>') + T('バチバチ', 497, 236, { size: 44, t: .3 }),
+      art(117, 322, HEART, 0, 'spin', '--r:90deg') + chip('ハ', 118, 197, PINK, .9) + chip('ト', 217, 197, PINK, 1.1) + chip('ハ', 200, 538, PINK, 1.6) + chip('ハ', 321, 538, PINK, 1.8)
+        + chip('ハ', 466, 634, PINK, 2.2, 31) + chip('ト', 582, 634, PINK, 2.4, 31) + chip('ト', 776, 634, PINK, 2.6, 31),
+      chip('チ', 261, 538, GRAY) + chip('チ', 383, 538, GRAY, .25) + chip('チ', 856, 197, GRAY, .8),
     ],
     amu: [
-      `<g ${at(0)}><text x="797" y="326" font-size="42" fill="${INK}">ゆ<tspan class="cnt2">にこ</tspan>ーん</text></g><g ${at(.4)}><text x="792" y="502" font-size="42" fill="${INK}">と<tspan class="cnt3">ろっこ</tspan></text></g>`,
-      T('1', 211, 290, { size: 42 }) + T('2', 290, 290, { size: 42, t: .4 }) + T('→ 2こ', 392, 290, { size: 44, t: 1 }),
-      [153, 222, 293, 363, 433, 504].map((x, i) => T(i + 1, x, 483, { size: 42, t: i * .25 })).join('') + T('→ 6こ', 600, 483, { size: 44, t: 1.8 }),
+      `<g ${at(0)}><text x="797" y="326" font-size="42" fill="${INK}">ゆにこーん</text></g><g ${at(.4)}><text x="792" y="502" font-size="42" fill="${INK}">とろっこ</text></g>`,
+      [211, 290].map((x, i) => T(i + 1, x, 290, { size: 42, t: i * .25 })).join('') + [153, 222, 293, 363, 433, 504].map((x, i) => T(i + 1, x, 483, { size: 42, t: .8 + i * .25 })).join(''),
     ],
     natsu: [
-      art(674, 280, '<path d="M-20 14C-34 12-30-4-18-4-20-18 0-28 4-34 10-26 20-16 16-4 30-4 32 12 20 14Z" fill="#fff" stroke="#43302f" stroke-width="4" stroke-linejoin="round"/><path d="M-12 4C-4 8 8 6 12-2" fill="none" stroke="#b9b3b3" stroke-width="3" stroke-linecap="round"/>')
-        + art(674, 442, '<g stroke="#43302f" stroke-width="3" stroke-linejoin="round"><path d="M-16-12C-6-24 10-18 12-6 20 2 8 12-2 8-16 12-26 0-16-12Z" fill="#FF6B5E"/><path d="M4 8C14 0 28 8 22 20 14 30-2 22 4 8Z" fill="#FFD23F"/><path d="M-22 14C-12 8-2 16-8 26-18 32-30 24-22 14Z" fill="#4FC3F7"/></g>', .5)
-        + art(674, 606, '<g transform="rotate(-24)"><rect x="-32" y="-12" width="64" height="24" rx="12" fill="#F2B98A" stroke="#43302f" stroke-width="4"/><rect x="-11" y="-10" width="22" height="20" fill="#FFE3C8"/><path d="M-4-4h.1M4-4h.1M-4 4h.1M4 4h.1" stroke="#43302f" stroke-width="3.5" stroke-linecap="round"/></g>', 1),
-      [['な', 191], ['ま', 258], ['り', 389], ['ー', 454], ['む', 519]].map(([c, x], i) => T(c, x, 271, { t: i * .12 })).join('') + T('え', 389, 432, { t: .9 }) + T('ぐ', 519, 432, { t: 1.05 }),
-      [[258, 271], [389, 432], [519, 271], [519, 183]].map(([x, y], i) => ring(x, y, 34, i * .5) + badge(i + 1, x + 30, y - 26, i * .5)).join(''),
+      T('ま', 258, 271) + T('え', 389, 432, { t: .4 }) + T('む', 519, 271, { t: .8 }) + ring(519, 183, 34, 1.2),
+      box(768, 208, 86, 442),
     ],
     risa: [
       word(0, 'リリ', 0, 0) + word(0, 'イベ', 4, .3) + [2, 3, 6, 7].map(i => slot(0, i, .8)).join(''),
       word(0, 'ース', 2, 0, { bare: 1 }) + word(0, 'ント', 6, .3, { bare: 1 })
         + [['ス', 3], ['ト', 7], ['ー', 2], ['ン', 6]].map(([c, i], k) => T(c, 211 + k * 47.5, 606, { size: 46, from: [risa(0, i)[0], 153], t: 1 + k * .25 })).join(''),
-      [2, 5, 6, 7, 8, 9, 10].map((i, k) => slot(1, i, .8 + k * .1)).join('') + line('M894 543H952V153H934M944 143L932 153L944 163', .3) + box(550, 510, 342, 68),
-      T('ー', risa(1, 2)[0], 153, { size: 36 }) + T('デ', risa(1, 5)[0], 153, { size: 36, t: .4 }) + T('ィ', risa(1, 6)[0], 153, { size: 36, t: .6 }),
+      // 下の「ディナーショー」の文字が、上の白い丸の所へ戻る
+      [['ー', 2, 720], ['デ', 5, 585], ['ィ', 6, 625], ['シ', 7, 770], ['ョ', 8, 815], ['ナ', 9, 670], ['ー', 10, 858]]
+        .map(([c, i, x], k) => slot(1, i, k * .08) + T(c, risa(1, i)[0], 153, { size: 36, from: [x, 543], t: .7 + k * .2 })).join(''),
     ],
     // 最終問題は、解いた答えを並べる（app.js の board）
     final: ['', ''],
