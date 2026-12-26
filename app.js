@@ -54,7 +54,7 @@
     $('members').replaceChildren(...Q.filter(q => !q.last).map(q => {
       const li = el('li'), a = el('a'), img = el('img');
       a.href = '#' + q.id;
-      img.src = `img/icon_${q.id}.webp?v=10`;
+      img.src = `images/icon/${q.id}.webp`;
       img.alt = '';
       img.width = img.height = 320;
       const label = el('span', opened(q) ? 'done' : '', opened(q) ? q.secret.cells : q.name);
@@ -69,18 +69,24 @@
     $('reset').hidden = !Object.values(st).some(o => Object.keys(o).length);
   }
 
-  function build(q) {
-    const box = el('section'), card = el('div', 'card'), sheet = el('div', 'sheet'), img = el('img');
-    box.id = q.id;
-    box.style.setProperty('--q', q.color);
-    box.style.setProperty('--d', q.deep);
+  // 問題（mondai）と解説（kaisetsu）の画像。画面の幅に合う大きさを読み込む
+  function picture(dir, q, alt) {
+    const img = el('img'), path = `images/${dir}/${q.id}`;
     img.width = 2000; img.height = 1418;
     img.decoding = 'async';
     img.sizes = '(max-width: 700px) 100vw, 940px';
-    img.srcset = `img/${q.id}_s.webp?v=10 1200w, img/${q.id}.webp?v=10 2000w`;
-    img.src = `img/${q.id}.webp?v=10`;
-    img.alt = (q.last ? q.name : q.name + 'の問題') + 'の画像';
-    sheet.append(img);
+    img.srcset = `${path}_s.webp 1200w, ${path}.webp 2000w`;
+    img.src = `${path}.webp`;
+    img.alt = alt;
+    return img;
+  }
+
+  function build(q) {
+    const box = el('section'), card = el('div', 'card'), sheet = el('div', 'sheet');
+    box.id = q.id;
+    box.style.setProperty('--q', q.color);
+    box.style.setProperty('--d', q.deep);
+    sheet.append(picture('mondai', q, (q.last ? q.name : q.name + 'の問題') + 'の画像'));
     card.append(sheet, el('div', 'panel'));
     box.append(card);
     $('quiz').append(box);
@@ -114,7 +120,9 @@
       const exp = el('div', 'notes');
       exp.append(...q.secret.exp.map(t => rich('p', t)));
       msg.classList.add('ok');
-      panel.replaceChildren(msg, exp, ...q.secret.video.map(([id, title]) => {
+      const pic = picture('kaisetsu', q, q.name + 'の解説の画像');
+      pic.className = 'kaisetsu';
+      panel.replaceChildren(msg, pic, exp, ...q.secret.video.map(([id, title]) => {
         const f = el('iframe', 'video');
         f.loading = 'lazy';
         f.title = title;

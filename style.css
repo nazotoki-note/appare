@@ -64,6 +64,7 @@ input::placeholder { color: #75686a; font-weight: 500; opacity: 1; }
 .text { min-height: 44px; border: 0; background: none; color: var(--d); font-weight: 900; }
 .msg { font-weight: 700; text-align: center; }
 .msg.ok { font-size: 1.35rem; font-weight: 900; color: var(--d); }
+.panel .kaisetsu { display: block; width: 100%; height: auto; }
 .notes { padding: 0; list-style: none; display: grid; gap: 10px; }
 .notes p { margin: 0; }
 .notes b { font-weight: 900; color: var(--d); }
