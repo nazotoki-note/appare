@@ -85,12 +85,21 @@
     const ans = picture('kaisetsu', q, '');
     ans.className = 'kaisetsu';
     sheet.append(picture('mondai', q, (q.last ? q.name : q.name + 'の問題') + 'の画像'), ans);
+    // ヒントは、解説の絵の一部だけを問題の絵に重ねる。q.h の1つが1段階
+    ans.addEventListener('load', () => {
+      sheet.querySelectorAll('svg').forEach(s => s.remove());
+      q.h.forEach((rects, i) => sheet.insertAdjacentHTML('beforeend', `<svg class="step" viewBox="0 0 1000 709" aria-hidden="true"><clipPath id="${q.id}-${i}">${
+        rects.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('')}</clipPath><image href="${ans.currentSrc}" width="1000" height="709" clip-path="url(#${q.id}-${i})"/></svg>`));
+      steps(q);
+    });
     card.append(sheet, el('div', 'panel'));
     box.append(card);
     $('quiz').append(box);
     q.box = box;
     draw(q);
   }
+
+  const steps = q => q.box.querySelectorAll('.step').forEach((s, i) => s.classList.toggle('on', !q.view && i < (st.hints[q.id] || 0)));
 
   function solved(q) {
     q.view = true;
@@ -103,7 +112,7 @@
     q.box.querySelector('.sheet').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
-  // 解答欄とボタンはいつも同じ場所に置き、その下だけをヒントと解説で入れ替える（q.view が true なら解説）
+  // 解答欄とボタンはいつも同じ場所に置き、その下に解説を出す。ヒントは絵の中に入る（q.view が true なら解説）
   function draw(q) {
     const sheet = q.box.querySelector('.sheet'), panel = q.box.querySelector('.panel');
     q.view = opened(q) && q.view !== false;
@@ -116,7 +125,7 @@
     input.autocomplete = 'off'; input.autocapitalize = 'off'; input.spellcheck = false; input.enterKeyHint = 'done';
     form.append(input, el('button', 'btn', '答える'));
 
-    const msg = el('p', 'msg'), hints = el('ol', 'notes hints'), exp = el('div', 'notes');
+    const msg = el('p', 'msg'), exp = el('div', 'notes');
     msg.setAttribute('role', 'status');
     exp.append(...q.secret.exp.map(t => rich('p', t)));
 
@@ -139,8 +148,7 @@
       msg.textContent = q.view ? (st.done[q.id] ? '正解！ ' : '') + `答えは「${q.secret.cells}」` : '';
       msg.hidden = !q.view;
       exp.hidden = !q.view;
-      hints.replaceChildren(...q.h.slice(0, n).map(h => rich('li', un64(h))));
-      hints.hidden = q.view || !n;
+      steps(q);
       more.textContent = n && !q.view ? '次のヒントを見る' : 'ヒントを見る';
       more.disabled = !q.view && n >= q.h.length;
       if (more.disabled) more.textContent = 'ヒントはここまで';
@@ -165,7 +173,7 @@
 
     const row = el('div', 'row');
     row.append(more, show);
-    panel.replaceChildren(form, row, msg, exp, hints);
+    panel.replaceChildren(form, row, msg, exp);
     look();
 
     // 最終問題には、ここまでに出た答えを並べておく
