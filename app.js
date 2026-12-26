@@ -50,21 +50,8 @@
     b.onblur = () => { b.textContent = text; };
   };
 
-  // トップの9人。解いた問題は、名前のかわりに答えを出す
-  function members() {
-    $('members').replaceChildren(...Q.filter(q => !q.last).map(q => {
-      const li = el('li'), a = el('a'), img = el('img');
-      a.href = '#' + q.id;
-      img.src = `images/icon/${q.id}.webp`;
-      img.alt = '';
-      img.width = img.height = 320;
-      const label = el('span', opened(q) ? 'done' : '', opened(q) ? q.secret.cells : q.name);
-      label.style.setProperty('--d', q.deep);
-      if (opened(q)) a.setAttribute('aria-label', `${q.name} 答えは${q.secret.cells}`);
-      a.append(img, label);
-      li.append(a);
-      return li;
-    }));
+  // 何か進んでいるときだけ「最初からやり直す」を出す
+  function progress() {
     $('reset').hidden = !Object.values(st).some(o => Object.keys(o).length);
   }
 
@@ -110,7 +97,7 @@
     q.view = END;
     save();
     draw(q);
-    members();
+    progress();
     draw(Q.find(o => o.last));
     paint();
     // 絵が画面からはみ出しているときだけ、見える所まで動かす
@@ -234,20 +221,20 @@
   });
 
   // 上に並べる11個。左から、はじめに・9人・最終問題
-  const spot = (id, name, inner) => `<a href="#${id}" aria-label="${name}">${inner}</a>`;
-  $('bar').innerHTML = spot('top', 'はじめに', '<i><svg viewBox="0 0 24 24"><path d="M4 11.5L12 5l8 6.5M6.5 10.5V19h11v-8.5"/></svg></i>')
-    + Q.map(q => spot(q.id, q.name, q.last ? '<i class="fin">最終</i>' : `<img src="images/icon/${q.id}.webp" alt="" width="320" height="320">`)).join('');
+  const spot = (id, name, inner, c = '#43302f') => `<a href="#${id}" style="--q:${c}" aria-label="${name}">${inner}</a>`;
+  $('bar').innerHTML = spot('top', 'はじめに', '<i class="fin"><svg viewBox="0 0 24 24"><path d="M4 11.5L12 5l8 6.5M6.5 10.5V19h11v-8.5"/></svg></i>')
+    + Q.map(q => spot(q.id, q.name, q.last ? '<i class="fin">最終</i>' : `<img src="images/icon/${q.id}.webp" alt="" width="320" height="320">`, q.color)).join('');
 
   twice($('reset'), 'もう一度押すと消えます', () => {
     st = blank();
     save();
     for (const q of Q) { q.view = undefined; const i = q.box.querySelector('input'); if (i) i.value = ''; draw(q); }
-    members();
+    progress();
     $('quiz').scrollTo(0, 0);
   });
 
   Q.forEach(build);
-  members();
+  progress();
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   paint();
   [$('top'), ...Q.map(q => q.box)].forEach(e => watch.observe(e));
