@@ -50,7 +50,8 @@ h1 { margin: 0; font: 700 min(19vw, 5.6rem, 12svh)/1.15 "Quicksand", "Zen Maru G
 .guide { margin: 26px 0 0; font-size: min(1.1rem, 4.1vw); font-weight: 700; line-height: 2.1; }
 .guide + .intro { margin-top: 26px; min-width: 180px; min-height: 52px; background: var(--ink); color: #fff; font-size: 1.1rem; }
 #reset { margin-top: 14px; min-height: 40px; font-size: .9rem; }
-.credit { margin: 34px 0 0; font-size: min(.7rem, 3.2vw); line-height: 1.6; }
+.credit { margin: 28px 0 0; font-size: min(.95rem, 3.6vw); line-height: 1.6; }
+.credit + .credit { margin-top: 10px; }
 @media (hover: hover) { #reset:hover { background: #f4efee; } }
 
 /* 問題。白いふちで背景と分ける */
