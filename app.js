@@ -4,7 +4,7 @@
   const KEY = 'nazo9-v1';
   const $ = id => document.getElementById(id);
   const un64 = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
-  for (const q of Q) Object.assign(q, { secret: JSON.parse(un64(q.s)), last: q.id === 'final' });
+  for (const q of Q) Object.assign(q, { secret: JSON.parse(un64(q.s)), h: window.HINTS[q.id], last: q.id === 'final' });
 
   // 進み具合。done: 正解した / seen: 答えを見た / hints: 開いたヒントの数
   const blank = () => ({ done: {}, seen: {}, hints: {} });
@@ -75,13 +75,7 @@
     const ans = picture('kaisetsu', q, '');
     ans.className = 'kaisetsu';
     sheet.append(picture('mondai', q, (q.last ? q.name : q.name + 'の問題') + 'の画像'), ans);
-    // ヒントは、解説の絵の一部だけを問題の絵に重ねる。q.h の1つが1段階
-    ans.addEventListener('load', () => {
-      sheet.querySelectorAll('.step').forEach(s => s.remove());
-      q.h.forEach((rects, i) => sheet.insertAdjacentHTML('beforeend', `<svg class="step" viewBox="0 0 1000 709" aria-hidden="true"><clipPath id="${q.id}-${i}">${
-        rects.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('')}</clipPath><image href="${ans.currentSrc}" width="1000" height="709" clip-path="url(#${q.id}-${i})"/></svg>`));
-      steps(q);
-    });
+    sheet.insertAdjacentHTML('beforeend', `<svg class="hint" viewBox="0 0 1000 709" aria-hidden="true">${q.h.map(g => `<g class="step">${g}</g>`).join('')}</svg>`);
     card.append(sheet, el('div', 'panel'));
     box.append(card);
     $('quiz').append(box);
@@ -91,7 +85,12 @@
 
   // q.view は今見ているもの。0 が問題、1〜 がヒント、END が解説
   const END = -1;
-  const steps = q => q.box.querySelectorAll('.step').forEach((s, i) => s.classList.toggle('on', i < q.view));
+  // 絵の上に描いたヒント（hints.js）。動きは、初めて開いたときだけ
+  const steps = q => q.box.querySelectorAll('.step').forEach((s, i) => {
+    s.classList.toggle('new', !!q.fresh && i === q.view - 1);
+    s.classList.toggle('on', i < q.view);
+    s.parentNode.classList.toggle('s' + (i + 1), i < q.view);
+  });
 
   // 最終問題のヒント。解いた問題の答えを、同じ人のアイコンの下に縦に並べる。
   // ヒント2では「あんさーは」の5文字だけを赤くし、最後の4文字は自分で見つけてもらう
@@ -102,8 +101,7 @@
     sheet.insertAdjacentHTML('beforeend', '<svg class="board" viewBox="0 0 1000 709" aria-hidden="true">' + ORDER.map((id, i) => {
       const o = Q.find(p => p.id === id);
       return !opened(o) ? '' : [...o.secret.cells].map((c, k) => {
-        // 5文字以上は、縦書きのように右から2列に分ける
-        const two = o.secret.cells.length > 4, x = 100 + i * 100 + (two ? (k < 3 ? 21 : -21) : 0), y = 521 + (two ? k % 3 : k) * 46;
+        const x = 100 + i * 100, y = 512 + k * 32;
         return `<text x="${x}" y="${y}"${i < 5 ? ` class="${k === o.mark ? 'hit' : 'dim'}"` : ''}${c === 'ー' ? ` transform="rotate(90 ${x} ${y})"` : ''}>${c}</text>`;
       }).join('');
     }).join('') + '</svg>');
@@ -143,6 +141,7 @@
       const b = button('tab', text, () => {
         if (view === END) { if (q.view !== END) { st.seen[q.id] = 1; solved(q); } return; }
         q.view = view;
+        q.fresh = view > (st.hints[q.id] || 0);
         if (view > (st.hints[q.id] || 0)) { st.hints[q.id] = view; save(); $('reset').hidden = false; }
         look();
       });
@@ -196,26 +195,33 @@
 
   }
 
+  const icons = () => $('bar').querySelectorAll('a');
+
   // 今見ている問題の色を、背景にする。最終問題は、解くとくもりが晴れる
   const bg = document.querySelectorAll('.bg i');
-  let here = null, color = '', side = 0;
+  let here = null, color = '', side = 0, after = 0, moving = 0, trip = 0;
   function paint() {
     const q = here, c = !q ? '#ffffff' : !q.last ? q.color : opened(q) ? '#5cbdf2' : '#c5cfd8';
     $('prev').disabled = !q;
     $('next').disabled = !!q && q.last;
-    for (const a of $('bar').children) a.toggleAttribute('aria-current', a.hash === '#' + (q ? q.id : 'top'));
+    for (const a of icons()) a.toggleAttribute('aria-current', a.hash === '#' + (q ? q.id : 'top'));
+    $('mark').style.background = q ? q.color : '#43302f';
     if (c === color) return;
     color = c;
     side = 1 - side;
-    document.documentElement.style.background = c;
+    // 画面全体の描き直しになるので、動き終わってから
+    clearTimeout(after);
+    after = setTimeout(() => {
+      document.documentElement.style.background = c;
+      document.querySelector('meta[name=theme-color]').content = c;
+    }, 1050);
     bg[side].style.background = c;
     bg[side].classList.add('on');
     bg[1 - side].classList.remove('on');
-    document.querySelector('meta[name=theme-color]').content = c;
   }
   const watch = new IntersectionObserver(list => {
     const hit = list.filter(e => e.isIntersecting).pop();
-    if (!hit) return;
+    if (!hit || moving) return;
     here = Q.find(q => q.box === hit.target) || null;
     paint();
   }, { root: $('quiz'), rootMargin: '0px -50% 0px -50%' });
@@ -230,7 +236,41 @@
   }).observe($('top'));
 
   // 前・次。PCでは左右のキーでも動く
-  const turn = d => $('quiz').scrollBy({ left: d * $('quiz').clientWidth, behavior: 'smooth' });
+  // 先に行き先へ移してから、元の位置から流れてくるように見せる（描き直しが起きず、なめらかに動く）
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  // 1画面の幅。125%表示などでは半端な数になる。丸めると、止まる瞬間にずれる
+  const wide = () => $('quiz').getBoundingClientRect().width;
+  const shift = e => new DOMMatrix(getComputedStyle(e).transform).m41;
+  function go(n) {
+    const z = $('quiz'), w = wide(), pages = [...z.children], mark = $('mark');
+    n = Math.min(Math.max(n, 0), pages.length - 1);
+    const was = z.scrollLeft - shift(pages[0]), line = shift(mark), far = Math.abs(n - was / w);
+    if (far < .01) return;
+    const id = ++trip;
+    moving = 1;
+    z.style.scrollSnapType = 'none';
+    z.scrollLeft = n * w;
+    slide();
+    here = Q[n - 1] || null;
+    paint();
+    const run = (e, x) => {
+      e.getAnimations().forEach(a => a instanceof CSSTransition || a.cancel());
+      return e.animate([{ transform: `translateX(${x}px)` }, { transform: `translateX(${e === mark ? shift(mark) : 0}px)` }],
+        { duration: calm.matches ? 0 : far > 1.5 ? 1000 : 750, easing: 'cubic-bezier(.4, 0, .3, 1)' });
+    };
+    const last = pages.map(e => run(e, n * w - was)).pop();
+    run(mark, line);
+    last.onfinish = () => {
+      if (id !== trip) return;
+      moving = 0;
+      z.style.scrollSnapType = '';
+    };
+  }
+  // 流れている途中に指やホイールで触ったら、行き先に着いた状態にしてから渡す
+  for (const t of ['touchstart', 'wheel']) $('quiz').addEventListener(t, () => {
+    if (moving) for (const e of [...$('quiz').children, $('mark')]) e.getAnimations().forEach(a => a instanceof CSSTransition || a.finish());
+  }, { passive: true });
+  const turn = d => go(Math.round($('quiz').scrollLeft / wide()) + d);
   $('prev').onclick = () => turn(-1);
   $('next').onclick = () => turn(1);
   addEventListener('keydown', e => {
@@ -241,7 +281,25 @@
   // 上に並べる11個。左から、はじめに・9人・最終問題
   const spot = (id, name, inner, c = '#43302f') => `<a href="#${id}" style="--q:${c}" aria-label="${name}">${inner}</a>`;
   $('bar').innerHTML = spot('top', 'はじめに', '<i class="fin"><svg viewBox="0 0 24 24"><path d="M4 11.5L12 5l8 6.5M6.5 10.5V19h11v-8.5"/></svg></i>')
-    + Q.map(q => spot(q.id, q.name, q.last ? '<i class="fin">最終</i>' : `<img src="images/icon/${q.id}.webp" alt="" width="320" height="320">`, q.color)).join('');
+    + Q.map(q => spot(q.id, q.name, q.last ? '<i class="fin">最終</i>' : `<img src="images/icon/${q.id}.webp" alt="" width="320" height="320">`, q.color)).join('') + '<b id="mark"></b>';
+
+  // アイコンの下の線。画面のめくれ具合に合わせて横に動く
+  function slide() {
+    const at = $('quiz').scrollLeft / wide(), a = icons(), i = Math.min(Math.max(Math.floor(at), 0), a.length - 1);
+    const mid = e => e.offsetLeft + e.offsetWidth / 2, from = mid(a[i]), to = mid(a[Math.min(i + 1, a.length - 1)]);
+    $('mark').style.transform = `translateX(${from + (to - from) * (at - i)}px)`;
+  }
+  $('quiz').addEventListener('scroll', slide, { passive: true });
+  new ResizeObserver(slide).observe($('bar'));
+
+  // 「はじめる」と上のアイコンは、横に流れて移る
+  addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    e.preventDefault();
+    go([...icons()].findIndex(o => o.hash === a.hash));
+    history.replaceState(null, '', a.hash);
+  });
 
   twice($('reset'), 'もう一度押すと消えます', () => {
     st = blank();
@@ -249,6 +307,7 @@
     for (const q of Q) { q.view = undefined; const i = q.box.querySelector('input'); if (i) i.value = ''; draw(q); }
     progress();
     $('quiz').scrollTo(0, 0);
+    history.replaceState(null, '', location.pathname);
   });
 
   Q.forEach(build);
