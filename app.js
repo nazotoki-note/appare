@@ -127,14 +127,21 @@
   const ORDER = ['risa', 'natsu', 'amu', 'rei', 'ami', 'rea', 'suzu', 'yume', 'mei'];
   function board(q) {
     const sheet = q.box.querySelector('.sheet');
-    sheet.querySelector('.board')?.remove();
-    sheet.insertAdjacentHTML('beforeend', '<svg class="board" viewBox="0 0 1000 709" aria-hidden="true">' + ORDER.map((id, i) => {
+    sheet.querySelectorAll('.cover, .board, .answers').forEach(e => e.remove());
+    // all は解説用。9人全員の答えを出し、使う文字を全部赤くする
+    const words = all => ORDER.map((id, i) => {
       const o = Q.find(p => p.id === id);
-      return !opened(o) ? '' : [...o.secret.cells].map((c, k) => {
-        const x = 100 + i * 100, y = 512 + k * (o.n > 5 ? 32 : 39); // 6文字のハートビートだけ詰める
-        return `<text x="${x}" y="${y}"${i < 5 ? ` class="${k === o.mark ? 'hit' : 'dim'}"` : ''}${c === 'ー' ? ` transform="rotate(90 ${x} ${y})"` : ''}>${c}</text>`;
+      return !all && !opened(o) ? '' : [...o.secret.cells].map((c, k) => {
+        const x = 100 + i * 100, y = 510 + k * Math.min(39, 150 / (o.n - 1)); // 5文字と6文字は、枠に当たらないように詰める
+        return `<text x="${x}" y="${y}"${o.n > 5 ? ' style="font-size:29px"' : ''}${all || i < 5 ? ` class="${k === o.mark ? 'hit' : 'dim'}"` : ''}${c === 'ー' ? ` transform="rotate(90 ${x} ${y})"` : ''}>${c}</text>`;
       }).join('');
-    }).join('') + '</svg>');
+    }).join('');
+    const svg = (cls, inner) => sheet.insertAdjacentHTML('beforeend', `<svg class="${cls}" viewBox="0 0 1000 709" aria-hidden="true">${inner}</svg>`);
+    // 解説の絵の「答え」は、9人の答えと重なるので隠し、上の空いている所に移す。切り替わる途中でも見えないよう、いつも隠しておく（問題の絵では白い所）
+    svg('cover', '<rect x="350" y="548" width="300" height="84" fill="#fff"/>');
+    svg('board', words(false));
+    svg('answers', '<rect x="365" y="162" width="270" height="56" rx="28" fill="#fff" stroke="#E0284A" stroke-width="5"/>'
+      + '<text class="hit" x="427" y="190" style="font-size:30px">答え</text><text class="hit" x="545" y="190" style="font-size:30px">せいてん</text>' + words(true));
   }
 
   function solved(q) {
