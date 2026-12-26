@@ -63,9 +63,10 @@ form { display: flex; gap: 8px; }
 input { flex: 1; min-width: 0; height: 52px; padding: 0 16px; border: 2px solid var(--d); border-radius: 12px; background: #fff; font-weight: 700; }
 input::placeholder { color: #75686a; font-weight: 500; opacity: 1; }
 .btn { min-height: 52px; padding: 0 24px; border: 0; border-radius: 12px; background: var(--d); color: #fff; font-weight: 900; }
-.text { min-height: 44px; border: 0; background: none; color: var(--d); font-weight: 900; }
-.row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 28px; }
-.show { text-decoration: underline; text-underline-offset: 5px; }
+.text { min-height: 48px; padding: 0 18px; border: 2px solid var(--d); border-radius: 12px; background: #fff; color: var(--d); font-weight: 900; }
+.row { display: flex; gap: 10px; }
+.row .text { flex: 1; padding: 0 6px; }
+.panel > .show { width: auto; min-width: 180px; }
 .msg { font-weight: 700; text-align: center; text-wrap: balance; }
 .msg.ok { font-size: 1.35rem; font-weight: 900; color: var(--d); }
 .notes { padding: 0; list-style: none; display: grid; gap: 10px; }
@@ -80,6 +81,11 @@ form.ng { animation: shake .35s; }
 .turn i { width: .32em; height: .32em; margin: 0 0 .36em -.1em; border: solid; border-width: .09em .09em 0 0; transform: rotate(45deg); }
 .turn ruby { color: #C22636; }
 .turn rt { font-size: .24em; letter-spacing: .1em; }
+
+/* ボタンは下に厚みを付けて、押すと沈む */
+.btn, .text, .intro, .last { box-shadow: 0 4px 0 color-mix(in srgb, var(--d) 38%, #fff); transition: transform .08s, box-shadow .08s; }
+.btn { box-shadow: 0 4px 0 color-mix(in srgb, var(--d) 65%, #000); }
+.btn:active, .text:active, .intro:active, .last:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
 
 footer { padding: 0 24px 32px; text-align: center; }
 #reset { min-height: 44px; padding: 0 12px; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
