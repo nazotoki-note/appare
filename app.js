@@ -159,6 +159,7 @@
     };
 
     const hints = el('ol', 'notes hints'), more = button('text', '');
+    const show = button('text show', '答えと解説を見る', () => { st.seen[q.id] = 1; solved(q); });
     const hint = () => {
       const n = Math.min(st.hints[q.id] || 0, q.h.length);
       hints.replaceChildren(...q.h.slice(0, n).map(h => rich('li', un64(h))));
@@ -166,13 +167,13 @@
       if (n < q.h.length) {
         more.textContent = n ? '次のヒントを見る' : 'ヒントを見る';
         more.onclick = () => { st.hints[q.id] = n + 1; save(); hint(); $('reset').hidden = false; };
-      } else {
-        more.textContent = '答えを見る';
-        twice(more, 'もう一度押すと、答えが出ます', () => { st.seen[q.id] = 1; solved(q); });
       }
+      more.hidden = n >= q.h.length;
     };
     hint();
-    panel.replaceChildren(form, msg, hints, more);
+    const row = el('div', 'row');
+    row.append(more, show);
+    panel.replaceChildren(form, msg, hints, row);
 
     // 最終問題には、ここまでに出た答えを並べておく
     const got = q.last ? Q.filter(o => !o.last && opened(o)) : [];
