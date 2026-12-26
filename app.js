@@ -65,8 +65,6 @@
       li.append(a);
       return li;
     }));
-    const f = Q.find(q => q.last);
-    $('last').textContent = opened(f) ? f.secret.cells : f.name;
     $('reset').hidden = !Object.values(st).some(o => Object.keys(o).length);
   }
 
@@ -198,8 +196,9 @@
   let here = null, color = '', side = 0;
   function paint() {
     const q = here, c = !q ? '#ffffff' : !q.last ? q.color : opened(q) ? '#5cbdf2' : '#c5cfd8';
-    $('nav').hidden = !q;
+    $('prev').disabled = !q;
     $('next').disabled = !!q && q.last;
+    for (const a of $('bar').children) a.toggleAttribute('aria-current', a.hash === '#' + (q ? q.id : 'top'));
     if (c === color) return;
     color = c;
     side = 1 - side;
@@ -231,11 +230,13 @@
   $('next').onclick = () => turn(1);
   addEventListener('keydown', e => {
     const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-    if (d && !e.repeat && !e.target.matches('input') && !$('about').open) { e.preventDefault(); turn(d); }
+    if (d && !e.repeat && !e.target.matches('input')) { e.preventDefault(); turn(d); }
   });
 
-  $('intro').onclick = () => $('about').showModal();
-  $('about').onclick = e => { if (e.target === $('about')) $('about').close(); };
+  // 上に並べる11個。左から、はじめに・9人・最終問題
+  const spot = (id, name, inner) => `<a href="#${id}" aria-label="${name}">${inner}</a>`;
+  $('bar').innerHTML = spot('top', 'はじめに', '<i><svg viewBox="0 0 24 24"><path d="M4 11.5L12 5l8 6.5M6.5 10.5V19h11v-8.5"/></svg></i>')
+    + Q.map(q => spot(q.id, q.name, q.last ? '<i class="fin">最終</i>' : `<img src="images/icon/${q.id}.webp" alt="" width="320" height="320">`)).join('');
 
   twice($('reset'), 'もう一度押すと消えます', () => {
     st = blank();

@@ -16,47 +16,46 @@ button, a { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .bg i { opacity: 0; transition: opacity .5s; will-change: opacity; }
 .bg .on { opacity: 1; }
 
-/* スクロールバーは、細いつまみだけ */
-::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #43302f73; border: 2px solid transparent; border-radius: 9px; background-clip: padding-box; }
-@supports not selector(::-webkit-scrollbar) { html { scrollbar-width: thin; scrollbar-color: #43302f73 transparent; } }
+/* スクロールバーは出さない */
+* { scrollbar-width: none; }
+::-webkit-scrollbar { display: none; }
+
+/* 上に並ぶ11個のアイコン。今見ているものだけ大きくする */
+#bar { position: relative; z-index: 1; height: 56px; padding: 0 6px; display: flex; justify-content: center; background: #fff; box-shadow: 0 1px 6px #43302f33; }
+#bar a { flex: 1; max-width: 60px; display: grid; place-items: center; color: inherit; text-decoration: none; }
+#bar img, #bar i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: .62rem; font-weight: 900; font-style: normal; line-height: 1; white-space: nowrap; transition: transform .2s; }
+#bar .fin { background: var(--ink); color: #fff; }
+#bar svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#bar [aria-current] > * { transform: scale(1.35); }
+@media (min-width: 640px) { #bar img, #bar i { width: 34px; height: 34px; font-size: .75rem; } #bar [aria-current] > * { transform: scale(1.25); } }
 
 /* 横にめくる。中身が長いときは、その1枚の中だけ縦に動く */
-#quiz { display: flex; height: 100vh; height: 100dvh; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
-#quiz::-webkit-scrollbar { display: none; }
+#quiz { display: flex; height: calc(100vh - 56px); height: calc(100dvh - 56px); overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
 #quiz > * { flex: 0 0 100%; min-width: 0; height: 100%; overflow: hidden auto; scroll-snap-align: start; scroll-snap-stop: always; }
 
 /* トップ。枠の9色は同じ長さで、上の中央が赤（app.js の frame） */
 header {
-  position: relative; min-height: 100%; display: grid; justify-items: center; align-content: center; padding: 36px 40px 32px; text-align: center; background: #fff;
+  position: relative; min-height: 100%; display: grid; justify-items: center; align-content: center; padding: 24px 40px 20px; text-align: center; background: #fff;
 }
 .frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; }
 h1 { margin: 0; font: 700 min(19vw, 5.6rem, 12svh)/1.15 "Quicksand", "Zen Maru Gothic", sans-serif; letter-spacing: -.01em; }
-.intro, .last { display: grid; place-items: center; min-width: 120px; min-height: 44px; padding: 0 24px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; color: inherit; font-weight: 900; text-decoration: none; }
+.intro { display: grid; place-items: center; min-width: 120px; min-height: 44px; padding: 0 24px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; color: inherit; font-weight: 900; text-decoration: none; }
 .lead { margin: 6px 0 0; font-size: 1.15rem; font-weight: 900; line-height: 1.5; letter-spacing: .1em; }
-.credit { margin: 16px 0 0; font-size: .75rem; line-height: 1.6; }
-.menu { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 12px 0 20px; }
-.menu .intro { font-size: .95rem; padding: 0 18px; }
-.last { margin-top: 22px; }
-dialog { width: min(100% - 32px, 520px); max-height: calc(100dvh - 32px); padding: 26px 24px 24px; border: 0; color: inherit; background: #fff; }
-dialog::backdrop { background: #43302f99; }
-dialog h2 { margin: 0 0 12px; font-size: 1.4rem; font-weight: 900; line-height: 1.4; text-align: center; }
-dialog p { margin: 0 0 12px; }
-dialog form { display: grid; margin-top: 20px; }
-#members { width: min(100%, 460px); margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 12px; }
+.guide { margin: 8px 0 14px; font-size: .9rem; line-height: 1.7; }
+#reset { margin-top: 18px; min-height: 40px; font-size: .9rem; }
+.links { display: flex; justify-content: center; gap: 18px; margin: 6px 0 0; font-size: .75rem; }
+.links a { color: inherit; padding: 4px 0; }
+.credit { margin: 12px 0 0; font-size: .7rem; line-height: 1.6; }
+#members { width: min(100%, 460px); margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 12px; }
 #members a { display: block; color: inherit; text-decoration: none; font-weight: 700; line-height: 1.5; }
-#members img { display: block; width: min(100%, 116px, 13svh); height: auto; margin: 0 auto 6px; border-radius: 50%; transition: transform .2s; }
+#members img { display: block; width: min(100%, 116px, 10svh); height: auto; margin: 0 auto 4px; border-radius: 50%; transition: transform .2s; }
 .done { color: var(--d); font-weight: 900; }
-@media (hover: hover) { #members a:hover img { transform: scale(1.05); } .intro:hover, .last:hover { background: #f4efee; } }
-dialog .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px; margin: 6px 0 0; }
-dialog .links a { padding: 8px 0; color: inherit; font-weight: 700; text-underline-offset: 4px; }
-dialog .note { margin: 18px 0 0; font-size: .85rem; text-align: center; }
+@media (hover: hover) { #members a:hover img { transform: scale(1.05); } .intro:hover { background: #f4efee; } }
 
 /* 問題。白いふちで背景と分ける */
 /* 上から並べる。ヒントや解説で下が伸びても、絵は動かない */
-section { padding: max(16px, 3svh) 14px 84px; }
-.card { width: min(100%, 940px, max(460px, (100svh - 270px) * 1.41)); margin: 0 auto; padding: 8px; background: #fff; }
+section { padding: max(16px, 3svh) 14px 28px; }
+.card { width: min(100%, 940px, max(460px, (100svh - 280px) * 1.41)); margin: 0 auto; padding: 8px; background: #fff; }
 .sheet { display: grid; }
 .sheet img { grid-area: 1 / 1; }
 /* 解くと、同じ絵の中に答えが浮かぶ */
@@ -88,28 +87,22 @@ form.ng { animation: shake .35s; }
 
 
 /* ボタンは下に厚みを付けて、押すと沈む */
-.btn, .tab, .intro, .last { box-shadow: 0 4px 0 color-mix(in srgb, var(--d) 38%, #fff); transition: transform .08s, box-shadow .08s; }
+.btn, .tab, .intro { box-shadow: 0 4px 0 color-mix(in srgb, var(--d) 38%, #fff); transition: transform .08s, box-shadow .08s; }
 .btn { box-shadow: 0 4px 0 color-mix(in srgb, var(--d) 65%, #000); }
-.btn:active, .tab:active, .intro:active, .last:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
+.btn:active, .tab:active, .intro:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
 
-/* 下の「前・一覧・次」 */
-#nav { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; border-radius: 99px; background: #fff; box-shadow: 0 2px 10px #43302f4d; }
-#nav > * { display: grid; place-items: center; min-width: 64px; height: 50px; padding: 0; border: 0; border-radius: 99px; background: none; color: inherit; font-weight: 900; text-decoration: none; }
-#nav > :active { background: #43302f1a; }
-#nav :disabled { opacity: .25; }
+/* 左右の矢印は、広い画面だけ。スマホは横にめくるか、上のアイコンで動く */
+#nav { display: none; }
+#nav button { position: fixed; top: calc(50% - 4px); display: grid; place-items: center; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 10px #43302f4d; }
+#prev { left: 32px; } #next { right: 32px; }
+#nav :disabled { display: none; }
 #nav svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 
-@media (max-width: 480px) { header { padding-inline: 29px; } section { padding: 11svh 10px 90px; } .card { padding: 6px; } }
+@media (max-width: 480px) { header { padding-inline: 29px; } section { padding: 7svh 10px 28px; } .card { padding: 6px; } }
 /* 広い画面では、矢印を左右の端に離す */
 @media (min-width: 1100px), (min-width: 640px) and (max-height: 500px) {
   #nav { display: contents; }
-  #nav > * { position: fixed; background: #fff; box-shadow: 0 2px 10px #43302f4d; }
-  #prev, #next { top: calc(50% - 32px); min-width: 0; width: 64px; height: 64px; }
-  #prev { left: 32px; } #next { right: 32px; }
-  #nav a { left: 32px; top: 24px; min-width: 84px; }
-  #nav > :hover:enabled, #nav a:hover { background: #f4efee; }
-  .card { width: min(100%, 940px, max(460px, (100svh - 220px) * 1.41)); }
-  section { padding-bottom: 28px; }
+  .card { width: min(100%, 940px, max(460px, (100svh - 270px) * 1.41)); }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 #members span { white-space: nowrap; }
