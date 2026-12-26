@@ -93,8 +93,9 @@
   }
 
   function solved(q) {
+    q.view = true;
     save();
-    draw(q, true);
+    draw(q);
     members();
     draw(Q.find(o => o.last));
     paint();
@@ -102,24 +103,10 @@
     q.box.querySelector('.sheet').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
-  function draw(q, fresh) {
+  // 解答欄とボタンはいつも同じ場所に置き、その下だけをヒントと解説で入れ替える（q.view が true なら解説）
+  function draw(q) {
     const sheet = q.box.querySelector('.sheet'), panel = q.box.querySelector('.panel');
-    const msg = el('p', 'msg');
-    msg.setAttribute('role', 'status');
-    sheet.classList.toggle('open', opened(q));
-
-    if (opened(q)) {
-      const exp = el('div', 'notes');
-      exp.append(...q.secret.exp.map(t => rich('p', t)));
-      msg.classList.add('ok');
-      // 絵は、問題と解説を何度でも行き来できる
-      const flip = button('text show', '問題を見る', () => {
-        flip.textContent = sheet.classList.toggle('open') ? '問題を見る' : '解説を見る';
-      });
-      panel.replaceChildren(flip, msg, exp);
-      msg.textContent = (st.done[q.id] ? '正解！ ' : '') + `答えは「${q.secret.cells}」`;
-      return;
-    }
+    q.view = opened(q) && q.view !== false;
 
     const form = el('form'), input = el('input');
     input.type = 'text';
@@ -128,13 +115,46 @@
     input.setAttribute('aria-label', q.name + 'の答え');
     input.autocomplete = 'off'; input.autocapitalize = 'off'; input.spellcheck = false; input.enterKeyHint = 'done';
     form.append(input, el('button', 'btn', '答える'));
-    msg.hidden = true;
+
+    const msg = el('p', 'msg'), hints = el('ol', 'notes hints'), exp = el('div', 'notes');
+    msg.setAttribute('role', 'status');
+    exp.append(...q.secret.exp.map(t => rich('p', t)));
+
+    const show = button('text show', '', () => {
+      if (q.view) { q.view = false; look(); } else { st.seen[q.id] = 1; solved(q); }
+    });
+    const more = button('text', '', () => {
+      const n = st.hints[q.id] || 0;
+      if (!q.view || !n) st.hints[q.id] = Math.min(n + 1, q.h.length);
+      q.view = false;
+      save();
+      look();
+      $('reset').hidden = false;
+    });
+
+    const look = () => {
+      const n = Math.min(st.hints[q.id] || 0, q.h.length);
+      sheet.classList.toggle('open', q.view);
+      msg.className = q.view ? 'msg ok' : 'msg';
+      msg.textContent = q.view ? (st.done[q.id] ? '正解！ ' : '') + `答えは「${q.secret.cells}」` : '';
+      msg.hidden = !q.view;
+      exp.hidden = !q.view;
+      hints.replaceChildren(...q.h.slice(0, n).map(h => rich('li', un64(h))));
+      hints.hidden = q.view || !n;
+      more.textContent = n && !q.view ? '次のヒントを見る' : 'ヒントを見る';
+      more.disabled = !q.view && n >= q.h.length;
+      if (more.disabled) more.textContent = 'ヒントはここまで';
+      show.textContent = q.view ? '問題に戻る' : '答えと解説を見る';
+    };
+
     form.onsubmit = e => {
       e.preventDefault();
       const v = norm(input.value);
       if (!v) { input.focus(); return; }
       if (q.secret.ok.map(norm).includes(v)) { st.done[q.id] = 1; input.blur(); solved(q); return; }
       const near = Object.entries(q.secret.near).find(([k]) => norm(k) === v);
+      q.view = false;
+      look();
       msg.textContent = near ? near[1] : 'ちがうようです。もう一度考えてみましょう。';
       msg.hidden = false;
       form.classList.remove('ng');
@@ -143,22 +163,10 @@
       input.select();
     };
 
-    const hints = el('ol', 'notes hints'), more = button('text', '');
-    const show = button('text show', '答えと解説を見る', () => { st.seen[q.id] = 1; solved(q); });
-    const hint = () => {
-      const n = Math.min(st.hints[q.id] || 0, q.h.length);
-      hints.replaceChildren(...q.h.slice(0, n).map(h => rich('li', un64(h))));
-      hints.hidden = !n;
-      if (n < q.h.length) {
-        more.textContent = n ? '次のヒントを見る' : 'ヒントを見る';
-        more.onclick = () => { st.hints[q.id] = n + 1; save(); hint(); $('reset').hidden = false; };
-      }
-      more.hidden = n >= q.h.length;
-    };
-    hint();
     const row = el('div', 'row');
     row.append(more, show);
-    panel.replaceChildren(form, row, msg, hints);
+    panel.replaceChildren(form, row, msg, exp, hints);
+    look();
 
     // 最終問題には、ここまでに出た答えを並べておく
     const got = q.last ? Q.filter(o => !o.last && opened(o)) : [];
@@ -207,7 +215,7 @@
   twice($('reset'), 'もう一度押すと消えます', () => {
     st = blank();
     save();
-    for (const q of Q) { const i = q.box.querySelector('input'); if (i) i.value = ''; draw(q); }
+    for (const q of Q) { q.view = undefined; const i = q.box.querySelector('input'); if (i) i.value = ''; draw(q); }
     members();
     scrollTo(0, 0);
   });

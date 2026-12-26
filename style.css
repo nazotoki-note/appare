@@ -68,7 +68,7 @@ input::placeholder { color: #75686a; font-weight: 500; opacity: 1; }
 .text { min-height: 48px; padding: 0 18px; border: 2px solid var(--d); border-radius: 12px; background: #fff; color: var(--d); font-weight: 900; }
 .row { display: flex; gap: 10px; }
 .row .text { flex: 1; padding: 0 6px; }
-.panel > .show { width: auto; min-width: 180px; }
+.text:disabled { border-color: transparent; background: none; box-shadow: none; opacity: .75; transform: none; }
 .msg { font-weight: 700; text-align: center; text-wrap: balance; }
 .msg.ok { font-size: 1.35rem; font-weight: 900; color: var(--d); }
 .notes { padding: 0; list-style: none; display: grid; gap: 10px; }
