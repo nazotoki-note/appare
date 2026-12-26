@@ -77,7 +77,7 @@
     sheet.append(picture('mondai', q, (q.last ? q.name : q.name + 'の問題') + 'の画像'), ans);
     // ヒントは、解説の絵の一部だけを問題の絵に重ねる。q.h の1つが1段階
     ans.addEventListener('load', () => {
-      sheet.querySelectorAll('svg').forEach(s => s.remove());
+      sheet.querySelectorAll('.step').forEach(s => s.remove());
       q.h.forEach((rects, i) => sheet.insertAdjacentHTML('beforeend', `<svg class="step" viewBox="0 0 1000 709" aria-hidden="true"><clipPath id="${q.id}-${i}">${
         rects.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('')}</clipPath><image href="${ans.currentSrc}" width="1000" height="709" clip-path="url(#${q.id}-${i})"/></svg>`));
       steps(q);
@@ -93,6 +93,22 @@
   const END = -1;
   const steps = q => q.box.querySelectorAll('.step').forEach((s, i) => s.classList.toggle('on', i < q.view));
 
+  // 最終問題のヒント。解いた問題の答えを、同じ人のアイコンの下に縦に並べる。
+  // ヒント2では「あんさーは」の5文字だけを赤くし、最後の4文字は自分で見つけてもらう
+  const ORDER = ['risa', 'natsu', 'amu', 'rei', 'ami', 'rea', 'suzu', 'yume', 'mei'];
+  function board(q) {
+    const sheet = q.box.querySelector('.sheet');
+    sheet.querySelector('.board')?.remove();
+    sheet.insertAdjacentHTML('beforeend', '<svg class="board" viewBox="0 0 1000 709" aria-hidden="true">' + ORDER.map((id, i) => {
+      const o = Q.find(p => p.id === id);
+      return !opened(o) ? '' : [...o.secret.cells].map((c, k) => {
+        // 5文字以上は、縦書きのように右から2列に分ける
+        const two = o.secret.cells.length > 4, x = 100 + i * 100 + (two ? (k < 3 ? 21 : -21) : 0), y = 521 + (two ? k % 3 : k) * 46;
+        return `<text x="${x}" y="${y}"${i < 5 ? ` class="${k === o.mark ? 'hit' : 'dim'}"` : ''}${c === 'ー' ? ` transform="rotate(90 ${x} ${y})"` : ''}>${c}</text>`;
+      }).join('');
+    }).join('') + '</svg>');
+  }
+
   function solved(q) {
     q.view = END;
     save();
@@ -100,8 +116,8 @@
     progress();
     draw(Q.find(o => o.last));
     paint();
-    // 絵が画面からはみ出しているときだけ、見える所まで動かす
-    q.box.querySelector('.sheet').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    // 下を読んでいたときは、絵が見える所まで戻す（縦にだけ動かす）
+    q.box.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   // 解答欄とボタンはいつも同じ場所に置き、その下に解説を出す。ヒントは絵の中に入る
@@ -137,13 +153,23 @@
     q.h.forEach((_, i) => tab('ヒント' + (i + 1), i + 1));
     tab('解説', END);
 
+    if (q.last) board(q);
     const look = () => {
       const end = q.view === END;
+      if (q.last) {
+        const b = sheet.querySelector('.board');
+        b.classList.toggle('on', q.view > 0);
+        b.classList.toggle('red', q.view > 1);
+      }
       sheet.classList.toggle('open', end);
       steps(q);
       msg.className = end ? 'msg ok' : 'msg';
       msg.textContent = end ? (st.done[q.id] ? '正解！ ' : '') + `答えは「${q.secret.cells}」` : '';
       msg.hidden = exp.hidden = !end;
+      if (q.last && q.view > 0 && !Q.every(o => o.last || opened(o))) {
+        msg.textContent = '解いた問題の答えだけ並びます。';
+        msg.hidden = false;
+      }
       for (const b of tabs.children) {
         b.setAttribute('aria-pressed', b.view === q.view);
         b.disabled = b.view > (st.hints[q.id] || 0) + 1;
@@ -168,14 +194,6 @@
     panel.replaceChildren(form, tabs, msg, exp);
     look();
 
-    // 最終問題には、ここまでに出た答えを並べておく
-    const got = q.last ? Q.filter(o => !o.last && opened(o)) : [];
-    if (got.length) {
-      const list = el('ul', 'sofar');
-      list.setAttribute('aria-label', 'これまでの答え');
-      list.append(...got.map(o => { const li = el('li', 'done', o.secret.cells); li.style.setProperty('--d', o.deep); return li; }));
-      form.before(list);
-    }
   }
 
   // 今見ている問題の色を、背景にする。最終問題は、解くとくもりが晴れる
