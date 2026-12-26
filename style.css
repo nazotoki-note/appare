@@ -31,7 +31,8 @@ h1 { margin: 0; font: 700 min(19vw, 5.6rem, 12svh)/1.15 "Quicksand", "Zen Maru G
 .intro, .last { display: grid; place-items: center; min-width: 120px; min-height: 44px; padding: 0 24px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; color: inherit; font-weight: 900; text-decoration: none; }
 .lead { margin: 6px 0 0; font-size: 1.15rem; font-weight: 900; line-height: 1.5; letter-spacing: .1em; }
 .credit { margin: 16px 0 0; font-size: .75rem; line-height: 1.6; }
-.intro { margin: 12px 0 20px; }
+.menu { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 12px 0 20px; }
+.menu .intro { font-size: .95rem; padding: 0 18px; }
 .last { margin-top: 22px; }
 dialog { width: min(100% - 32px, 520px); max-height: calc(100dvh - 32px); padding: 26px 24px 24px; border: 0; color: inherit; background: #fff; }
 dialog::backdrop { background: #43302f99; }
@@ -77,18 +78,12 @@ input::placeholder { color: #75686a; font-weight: 500; opacity: 1; }
 form.ng { animation: shake .35s; }
 @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
 
-.turn { display: flex; align-items: flex-end; justify-content: center; gap: clamp(12px, 4vw, 26px); margin: 14px 0 6px !important; font-size: clamp(3rem, 15vw, 5rem); font-weight: 900; line-height: 1.1; }
-.turn i { width: .32em; height: .32em; margin: 0 0 .36em -.1em; border: solid; border-width: .09em .09em 0 0; transform: rotate(45deg); }
-.turn ruby { color: #C22636; }
-.turn rt { font-size: .24em; letter-spacing: .1em; }
 
 /* ボタンは下に厚みを付けて、押すと沈む */
 .btn, .text, .intro, .last { box-shadow: 0 4px 0 color-mix(in srgb, var(--d) 38%, #fff); transition: transform .08s, box-shadow .08s; }
 .btn { box-shadow: 0 4px 0 color-mix(in srgb, var(--d) 65%, #000); }
 .btn:active, .text:active, .intro:active, .last:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
 
-footer { padding: 0 24px 32px; text-align: center; }
-#reset { min-height: 44px; padding: 0 12px; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .up { position: fixed; right: 16px; bottom: 16px; width: 46px; height: 46px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px #43302f40; display: grid; place-items: center; }
 .up svg { width: 24px; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 

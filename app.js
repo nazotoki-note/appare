@@ -111,11 +111,6 @@
       const exp = el('div', 'notes');
       exp.append(...q.secret.exp.map(t => rich('p', t)));
       msg.classList.add('ok');
-      if (q.last) {
-        const t = el('p', 'turn');
-        t.innerHTML = '<span>晴天</span><i></i><ruby>天晴<rt>あっぱれ</rt></ruby>';
-        exp.append(t);
-      }
       // 絵は、問題と解説を何度でも行き来できる
       const flip = button('text show', '問題を見る', () => {
         flip.textContent = sheet.classList.toggle('open') ? '問題を見る' : '解説を見る';
@@ -208,7 +203,7 @@
   $('intro').onclick = () => $('about').showModal();
   $('about').onclick = e => { if (e.target === $('about')) $('about').close(); };
 
-  twice($('reset'), 'もう一度押すと、記録が消えます', () => {
+  twice($('reset'), 'もう一度押すと消えます', () => {
     st = blank();
     save();
     for (const q of Q) { const i = q.box.querySelector('input'); if (i) i.value = ''; draw(q); }
