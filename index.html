@@ -4,67 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Appare! 謎解き</title>
+<title>Appare! 9人のナゾトキ</title>
+<meta name="description" content="Appare! をテーマにした謎解きの見本です。全10問。非公式の作品です。">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=41">
+<link rel="stylesheet" href="style.css?v=50">
 </head>
 <body>
-<!-- src/build.py が作るファイル。直接は直さない -->
 <div class="bg" aria-hidden="true"><i></i><i></i></div>
-<header id="top" data-c="#ffffff">
+
+<header id="top">
   <svg class="frame" id="frame" aria-hidden="true"></svg>
-  <h1>Appare!<span>謎解き 全10問</span></h1>
-  <ul><li><a href="#rei"><img src="images/icon/rei.webp" width="320" height="320" alt="朝比奈れい"></a></li><li><a href="#yume"><img src="images/icon/yume.webp" width="320" height="320" alt="永堀ゆめ"></a></li><li><a href="#mei"><img src="images/icon/mei.webp" width="320" height="320" alt="藤宮めい"></a></li><li><a href="#rea"><img src="images/icon/rea.webp" width="320" height="320" alt="七瀬れあ"></a></li><li><a href="#suzu"><img src="images/icon/suzu.webp" width="320" height="320" alt="藍井すず"></a></li><li><a href="#ami"><img src="images/icon/ami.webp" width="320" height="320" alt="橋本あみ"></a></li><li><a href="#amu"><img src="images/icon/amu.webp" width="320" height="320" alt="北野あむ"></a></li><li><a href="#natsu"><img src="images/icon/natsu.webp" width="320" height="320" alt="森川なつ"></a></li><li><a href="#risa"><img src="images/icon/risa.webp" width="320" height="320" alt="坂本りさ"></a></li></ul>
-  <small>非公式の見本です。<br>イラストは、AIで作った土台に<br>手を加えた仮のものです。</small>
+  <h1>Appare!</h1>
+  <p class="lead">謎解き 全10問</p>
+  <button type="button" class="intro" id="intro">はじめに</button>
+  <ol id="members"></ol>
+  <a class="last" id="last" href="#final">最終問題</a>
+  <p class="credit">非公式の見本です。<br>イラストは、AIで作った土台に<br>手を加えた仮のものです。</p>
 </header>
-<main>
-<section id="rei" data-c="#E43A48" style="--d:#C22636">
-  <div class="card"><img class="mondai" src="images/mondai/rei.webp" srcset="images/mondai/rei_s.webp 1200w, images/mondai/rei.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="朝比奈れいの問題" loading="lazy" decoding="async"><img class="kaisetsu" src="images/kaisetsu/rei.webp" srcset="images/kaisetsu/rei_s.webp 1200w, images/kaisetsu/rei.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="朝比奈れいの解説" loading="lazy" decoding="async"></div>
-  <button type="button" aria-pressed="false">答えを見る</button>
-</section>
-<section id="yume" data-c="#3DBE9A" style="--d:#14866A">
-  <div class="card"><img class="mondai" src="images/mondai/yume.webp" srcset="images/mondai/yume_s.webp 1200w, images/mondai/yume.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="永堀ゆめの問題" loading="lazy" decoding="async"><img class="kaisetsu" src="images/kaisetsu/yume.webp" srcset="images/kaisetsu/yume_s.webp 1200w, images/kaisetsu/yume.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="永堀ゆめの解説" loading="lazy" decoding="async"></div>
-  <button type="button" aria-pressed="false">答えを見る</button>
-</section>
-<section id="mei" data-c="#8C8C96" style="--d:#5F5E6B">
-  <div class="card"><img class="mondai" src="images/mondai/mei.webp" srcset="images/mondai/mei_s.webp 1200w, images/mondai/mei.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="藤宮めいの問題" loading="lazy" decoding="async"><img class="kaisetsu" src="images/kaisetsu/mei.webp" srcset="images/kaisetsu/mei_s.webp 1200w, images/kaisetsu/mei.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="藤宮めいの解説" loading="lazy" decoding="async"></div>
-  <button type="button" aria-pressed="false">答えを見る</button>
-  <p class="note">北・ノース　七・セブン　化粧・メイク</p>
-</section>
-<section id="rea" data-c="#EBB400" style="--d:#8F6B00">
-  <div class="card"><img class="mondai" src="images/mondai/rea.webp" srcset="images/mondai/rea_s.webp 1200w, images/mondai/rea.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="七瀬れあの問題" loading="lazy" decoding="async"><img class="kaisetsu" src="images/kaisetsu/rea.webp" srcset="images/kaisetsu/rea_s.webp 1200w, images/kaisetsu/rea.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="七瀬れあの解説" loading="lazy" decoding="async"></div>
-  <button type="button" aria-pressed="false">答えを見る</button>
-</section>
-<section id="suzu" data-c="#2D6EDC" style="--d:#1F55B8">
-  <div class="card"><img class="mondai" src="images/mondai/suzu.webp" srcset="images/mondai/suzu_s.webp 1200w, images/mondai/suzu.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="藍井すずの問題" loading="lazy" decoding="async"><img class="kaisetsu" src="images/kaisetsu/suzu.webp" srcset="images/kaisetsu/suzu_s.webp 1200w, images/kaisetsu/suzu.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="藍井すずの解説" loading="lazy" decoding="async"></div>
-  <button type="button" aria-pressed="false">答えを見る</button>
-</section>
-<section id="ami" data-c="#EE629E" style="--d:#C92F74">
-  <div class="card"><img class="mondai" src="images/mondai/ami.webp" srcset="images/mondai/ami_s.webp 1200w, images/mondai/ami.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="橋本あみの問題" loading="lazy" decoding="async"><img class="kaisetsu" src="images/kaisetsu/ami.webp" srcset="images/kaisetsu/ami_s.webp 1200w, images/kaisetsu/ami.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="橋本あみの解説" loading="lazy" decoding="async"></div>
-  <button type="button" aria-pressed="false">答えを見る</button>
-</section>
-<section id="amu" data-c="#8A58C8" style="--d:#6F3DAB">
-  <div class="card"><img class="mondai" src="images/mondai/amu.webp" srcset="images/mondai/amu_s.webp 1200w, images/mondai/amu.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="北野あむの問題" loading="lazy" decoding="async"><img class="kaisetsu" src="images/kaisetsu/amu.webp" srcset="images/kaisetsu/amu_s.webp 1200w, images/kaisetsu/amu.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="北野あむの解説" loading="lazy" decoding="async"></div>
-  <button type="button" aria-pressed="false">答えを見る</button>
-</section>
-<section id="natsu" data-c="#F5801E" style="--d:#B95500">
-  <div class="card"><img class="mondai" src="images/mondai/natsu.webp" srcset="images/mondai/natsu_s.webp 1200w, images/mondai/natsu.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="森川なつの問題" loading="lazy" decoding="async"><img class="kaisetsu" src="images/kaisetsu/natsu.webp" srcset="images/kaisetsu/natsu_s.webp 1200w, images/kaisetsu/natsu.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="森川なつの解説" loading="lazy" decoding="async"></div>
-  <button type="button" aria-pressed="false">答えを見る</button>
-  <p class="note">MV「きにしないっ！」で顔に付いていたもの</p>
-</section>
-<section id="risa" data-c="#37AFE1" style="--d:#0F7CAB">
-  <div class="card"><img class="mondai" src="images/mondai/risa.webp" srcset="images/mondai/risa_s.webp 1200w, images/mondai/risa.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="坂本りさの問題" loading="lazy" decoding="async"><img class="kaisetsu" src="images/kaisetsu/risa.webp" srcset="images/kaisetsu/risa_s.webp 1200w, images/kaisetsu/risa.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="坂本りさの解説" loading="lazy" decoding="async"></div>
-  <button type="button" aria-pressed="false">答えを見る</button>
-</section>
-<section id="final" data-c="#C5CFD8" style="--d:#43302F">
-  <div class="card"><img class="mondai" src="images/mondai/final.webp" srcset="images/mondai/final_s.webp 1200w, images/mondai/final.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="最終問題" loading="lazy" decoding="async"><img class="kaisetsu" src="images/kaisetsu/final.webp" srcset="images/kaisetsu/final_s.webp 1200w, images/kaisetsu/final.webp 2000w" sizes="(max-width: 960px) 100vw, 940px" width="2000" height="1418" alt="最終問題の解説" loading="lazy" decoding="async"></div>
-  <button type="button" aria-pressed="false">答えを見る</button>
-  <p class="turn"><span>晴天</span><i></i><ruby>天晴<rt>あっぱれ</rt></ruby></p>
-</section>
-</main>
-<script src="app.js?v=41"></script>
+
+<main id="quiz"></main>
+
+<footer><button type="button" id="reset">最初からやり直す</button></footer>
+<a class="up" id="up" href="#top" aria-label="一覧へ戻る" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></a>
+
+<dialog id="about" aria-labelledby="about-title">
+  <h2 id="about-title">はじめに</h2>
+  <p>メンバー1人につき1問と、最終問題の、全10問です。</p>
+  <p>好きな問題から解けます。最終問題では、9問の答えを使います。</p>
+  <p>ヒントと答えは、いつでも見られます。</p>
+  <p class="links">
+    <a href="https://appare-official.jp/" target="_blank" rel="noopener">Appare! 公式サイト</a>
+    <a href="https://www.youtube.com/@official_appare" target="_blank" rel="noopener">公式YouTube</a>
+  </p>
+  <form method="dialog"><button class="btn" autofocus>閉じる</button></form>
+</dialog>
+
+<script src="data.js?v=50"></script>
+<script src="app.js?v=50"></script>
 </body>
 </html>
