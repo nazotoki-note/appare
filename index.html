@@ -3,46 +3,157 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Appare! 9人のナゾトキ</title>
-<meta name="description" content="Appare! をテーマにした謎解きの見本です。全10問。非公式の作品です。">
+<meta name="robots" content="noindex, nofollow">
+<title>Appare! 謎解きの見本</title>
+<meta name="description" content="Appare! を題材にした謎解きの見本です。全10問。非公式の作品です。">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
-<div class="bg" aria-hidden="true"><i></i><i></i></div>
-
-<header id="top">
-  <svg class="frame" id="frame" aria-hidden="true"></svg>
-  <h1>Appare!</h1>
-  <p class="lead">謎解きの見本（全10問・非公式）</p>
-  <button type="button" class="intro" id="intro">はじめに</button>
-  <ol id="members"></ol>
-  <a class="last" id="last" href="#final">最終問題</a>
-  <p class="credit">制作したのは謎の部分です。イラストは、<br>AIで作った土台に手を加えた、仮のものです。</p>
+<!-- src/build.py が作るファイル。直接は直さない -->
+<div class="bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<header>
+  <h1><span>Appare!</span>謎解きの見本</h1>
+  <p class="lead">グループ名や楽曲、ライブを題材にした謎です。解かなくても、「答えと解説を見る」から仕組みをご確認いただけます。</p>
+  <p class="meta">全10問・非公式</p>
+  <p class="credit">制作したのは謎です。イラストは、AIで作った土台に手を加えた、仮のものです。</p>
 </header>
-
-<main id="quiz"></main>
-
-<footer><button type="button" id="reset">最初からやり直す</button></footer>
-<a class="up" id="up" href="#top" aria-label="一覧へ戻る" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></a>
-
-<dialog id="about" aria-labelledby="about-title">
-  <h2 id="about-title">はじめに</h2>
-  <p>Appare! をテーマにした謎解きの見本です。メンバー1人につき1問と、最終問題の、全10問あります。</p>
-  <p>どの問題からでもご覧いただけます。最終問題では、それまでの9問の答えを使います。</p>
-  <p>各問題の「答えと解説を見る」を押すと、解かずに内容をご確認いただけます。</p>
-  <p class="note">非公式の作品です。</p>
-  <p class="links">
-    <a href="https://appare-official.jp/" target="_blank" rel="noopener">Appare! 公式サイト</a>
-    <a href="https://www.youtube.com/@official_appare" target="_blank" rel="noopener">公式YouTube</a>
-  </p>
-  <form method="dialog"><button class="btn" autofocus>閉じる</button></form>
-</dialog>
-
-<script src="data.js?v=21"></script>
-<script src="app.js?v=23"></script>
+<main>
+  <h2>まずは、この3問から</h2>
+  <article id="rei" style="--c:#C22636">
+    <h3><span>1</span>朝比奈れい</h3>
+    <p class="theme">題材：グループ名</p>
+    <img src="images/mondai/rei.webp" srcset="images/mondai/rei_s.webp 1200w, images/mondai/rei.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="朝比奈れいの問題" decoding="async">
+    <button type="button" class="open" aria-expanded="false" aria-controls="a-rei">答えと解説を見る</button>
+    <div class="answer" id="a-rei" hidden>
+      <p class="ans">答えは「パレード」</p>
+      <p class="point">グループ名の文字だけで、「rei」と「parade」の両方ができます。</p>
+      <img src="images/kaisetsu/rei.webp" srcset="images/kaisetsu/rei_s.webp 1200w, images/kaisetsu/rei.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="朝比奈れいの解説" decoding="async" loading=lazy>
+      <p>「!」を180度回すと「i」になり、上の段は「rei」です。同じように「p」を回すと「d」になるので、下の段は「parade」です。</p>
+    </div>
+  </article>
+  <article id="yume" style="--c:#14866A">
+    <h3><span>2</span>永堀ゆめ</h3>
+    <p class="theme">題材：ライブ「VS横アリ」</p>
+    <img src="images/mondai/yume.webp" srcset="images/mondai/yume_s.webp 1200w, images/mondai/yume.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="永堀ゆめの問題" decoding="async" loading=lazy>
+    <button type="button" class="open" aria-expanded="false" aria-controls="a-yume">答えと解説を見る</button>
+    <div class="answer" id="a-yume" hidden>
+      <p class="ans">答えは「てじな」</p>
+      <p class="point">「VS横アリ」の読みには、反対の言葉にできる部分が3つ隠れています。</p>
+      <img src="images/kaisetsu/yume.webp" srcset="images/kaisetsu/yume_s.webp 1200w, images/kaisetsu/yume.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="永堀ゆめの解説" decoding="async" loading=lazy>
+      <p>「いえす」は「のー」、「よこ」は「たて」、「あり」は「なし」になります。番号の順に読むと、「すのー」と「てじな」です。</p>
+    </div>
+  </article>
+  <article id="natsu" style="--c:#B95500">
+    <h3><span>3</span>森川なつ</h3>
+    <p class="theme">題材：楽曲「きにしないっ！」</p>
+    <img src="images/mondai/natsu.webp" srcset="images/mondai/natsu_s.webp 1200w, images/mondai/natsu.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="森川なつの問題" decoding="async" loading=lazy>
+    <button type="button" class="open" aria-expanded="false" aria-controls="a-natsu">答えと解説を見る</button>
+    <div class="answer" id="a-natsu" hidden>
+      <p class="ans">答えは「わんこそば」</p>
+      <p class="point">MVで3人の顔に付いていたものを文字にして、線でたどると別の言葉が現れます。</p>
+      <img src="images/kaisetsu/natsu.webp" srcset="images/kaisetsu/natsu_s.webp 1200w, images/kaisetsu/natsu.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="森川なつの解説" decoding="async" loading=lazy>
+      <p>付いていたのは、「なまくりーむ」「えのぐ」「ばんそうこう」です。線の順に読むと、上は「まえむき」、下は「わんこそば」です。</p>
+    </div>
+  </article>
+  <nav>
+    <p>9問の答えは、最後の1問につながります。</p>
+    <a href="#final">先に最終問題を見る</a>
+  </nav>
+  <h2>残りの6問</h2>
+  <article id="rea" style="--c:#8F6B00">
+    <h3><span>4</span>七瀬れあ</h3>
+    <p class="theme">題材：担当カラーとロゴ</p>
+    <img src="images/mondai/rea.webp" srcset="images/mondai/rea_s.webp 1200w, images/mondai/rea.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="七瀬れあの問題" decoding="async" loading=lazy>
+    <button type="button" class="open" aria-expanded="false" aria-controls="a-rea">答えと解説を見る</button>
+    <div class="answer" id="a-rea" hidden>
+      <p class="ans">答えは「うんせい」</p>
+      <p class="point">担当カラーの「黄」の読み方から、ロゴにある扇が出てきます。</p>
+      <img src="images/kaisetsu/rea.webp" srcset="images/kaisetsu/rea_s.webp 1200w, images/kaisetsu/rea.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="七瀬れあの解説" decoding="async" loading=lazy>
+      <p>「黄」は「おう」とも「き」とも読むので、ロゴの上にあるのは「おうぎ（扇）」です。扇は「せんす」ともいうので、番号の文字がそろいます。</p>
+    </div>
+  </article>
+  <article id="suzu" style="--c:#1F55B8">
+    <h3><span>5</span>藍井すず</h3>
+    <p class="theme">題材：名前と「BIG LOVE」</p>
+    <img src="images/mondai/suzu.webp" srcset="images/mondai/suzu_s.webp 1200w, images/mondai/suzu.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="藍井すずの問題" decoding="async" loading=lazy>
+    <button type="button" class="open" aria-expanded="false" aria-controls="a-suzu">答えと解説を見る</button>
+    <div class="answer" id="a-suzu" hidden>
+      <p class="ans">答えは「だいすき」</p>
+      <p class="point">2種類の豆の読み方と名前の文字から、「BIG LOVE」にちなんだ言葉を作ります。</p>
+      <img src="images/kaisetsu/suzu.webp" srcset="images/kaisetsu/suzu_s.webp 1200w, images/kaisetsu/suzu.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="藍井すずの解説" decoding="async" loading=lazy>
+      <p>大きい「豆」は「だいず」、小さい「豆」は「あずき」です。名前の「あおいすず」も合わせて、同じ番号に同じ文字を入れると、答えが読めます。</p>
+    </div>
+  </article>
+  <article id="ami" style="--c:#C92F74">
+    <h3><span>6</span>橋本あみ</h3>
+    <p class="theme">題材：YouTubeのディベート企画</p>
+    <img src="images/mondai/ami.webp" srcset="images/mondai/ami_s.webp 1200w, images/mondai/ami.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="橋本あみの問題" decoding="async" loading=lazy>
+    <button type="button" class="open" aria-expanded="false" aria-controls="a-ami">答えと解説を見る</button>
+    <div class="answer" id="a-ami" hidden>
+      <p class="ans">答えは「ハートビート」</p>
+      <p class="point">ディベート企画でのおふたりの対決を、立つ側で違って見える絵と組み合わせました。</p>
+      <img src="images/kaisetsu/ami.webp" srcset="images/kaisetsu/ami_s.webp 1200w, images/kaisetsu/ami.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="橋本あみの解説" decoding="async" loading=lazy>
+      <p>床の絵は、あみさんの側からは「ハート」、めいさんの側からは「ピーチ」に見えます。色と番号が同じ丸には、同じ文字が入ります。</p>
+    </div>
+  </article>
+  <article id="amu" style="--c:#6F3DAB">
+    <h3><span>7</span>北野あむ</h3>
+    <p class="theme">題材：2つの楽曲</p>
+    <img src="images/mondai/amu.webp" srcset="images/mondai/amu_s.webp 1200w, images/mondai/amu.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="北野あむの問題" decoding="async" loading=lazy>
+    <button type="button" class="open" aria-expanded="false" aria-controls="a-amu">答えと解説を見る</button>
+    <div class="answer" id="a-amu" hidden>
+      <p class="ans">答えは「どさんこ」</p>
+      <p class="point">「骨格アイドル♡虹ベユニコーン」と「ど・ど・ど・ど・どーぱみん♡」から生まれた謎です。</p>
+      <img src="images/kaisetsu/amu.webp" srcset="images/kaisetsu/amu_s.webp 1200w, images/kaisetsu/amu.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="北野あむの解説" decoding="async" loading=lazy>
+      <p>「ゆ」が2個で「ゆにこ」、「と」が6個で「とろっこ」です。同じように、「ど」が3個で「どさんこ」になります。</p>
+    </div>
+  </article>
+  <article id="risa" style="--c:#0F7CAB">
+    <h3><span>8</span>坂本りさ</h3>
+    <p class="theme">題材：「リリイベ」という略し方</p>
+    <img src="images/mondai/risa.webp" srcset="images/mondai/risa_s.webp 1200w, images/mondai/risa.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="坂本りさの問題" decoding="async" loading=lazy>
+    <button type="button" class="open" aria-expanded="false" aria-controls="a-risa">答えと解説を見る</button>
+    <div class="answer" id="a-risa" hidden>
+      <p class="ans">答えは「エアコン」</p>
+      <p class="point">「リリイベ」と略したときに使わなかった文字が、別の言葉に変わります。</p>
+      <img src="images/kaisetsu/risa.webp" srcset="images/kaisetsu/risa_s.webp 1200w, images/kaisetsu/risa.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="坂本りさの解説" decoding="async" loading=lazy>
+      <p>「リリースイベント」から「リリイベ」を除いた文字で、「ストーン」が作れます。同じように「ディナーショー」が作れるのは「エアーコンディショナー」で、略すと「エアコン」です。</p>
+    </div>
+  </article>
+  <article id="mei" style="--c:#5F5E6B">
+    <h3><span>9</span>藤宮めい</h3>
+    <p class="theme">題材：メンバーの名前</p>
+    <img src="images/mondai/mei.webp" srcset="images/mondai/mei_s.webp 1200w, images/mondai/mei.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="藤宮めいの問題" decoding="async" loading=lazy>
+    <button type="button" class="open" aria-expanded="false" aria-controls="a-mei">答えと解説を見る</button>
+    <div class="answer" id="a-mei" hidden>
+      <p class="ans">答えは「ういんく」</p>
+      <p class="point">メンバーの名前に見える並びを、日本語とカタカナ語の組み合わせで読み直します。</p>
+      <img src="images/kaisetsu/mei.webp" srcset="images/kaisetsu/mei_s.webp 1200w, images/kaisetsu/mei.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="藤宮めいの解説" decoding="async" loading=lazy>
+      <p>紫のマスは日本語、黄色のマスはカタカナ語です。「北・ノース」「七・セブン」「化粧・メイク」と入り、点線の順に読むと「ういんく」です。</p>
+    </div>
+  </article>
+  <h2 id="final">最終問題</h2>
+  <article class="final" style="--c:#5E4A4F">
+    <p class="theme">9問の答えから、色の付いたマスの文字を1つずつ使います。</p>
+    <img src="images/mondai/final.webp" srcset="images/mondai/final_s.webp 1200w, images/mondai/final.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="最終問題" decoding="async" loading=lazy>
+    <button type="button" class="open" aria-expanded="false" aria-controls="a-final">答えと解説を見る</button>
+    <div class="answer" id="a-final" hidden>
+      <p class="ans">答えは「せいてん」</p>
+      <ul class="chips" aria-label="9問の答え"><li style="--c:#0F7CAB">エ<b>ア</b>コン</li><li style="--c:#B95500">わ<b>ん</b>こそば</li><li style="--c:#6F3DAB">ど<b>さ</b>んこ</li><li style="--c:#C22636">パレ<b>ー</b>ド</li><li style="--c:#C92F74"><b>ハ</b>ートビート</li><li style="--c:#8F6B00">うん<b>せ</b>い</li><li style="--c:#1F55B8">だ<b>い</b>すき</li><li style="--c:#14866A"><b>て</b>じな</li><li style="--c:#5F5E6B">うい<b>ん</b>く</li></ul>
+      <img src="images/kaisetsu/final.webp" srcset="images/kaisetsu/final_s.webp 1200w, images/kaisetsu/final.webp 2000w" sizes="(max-width: 800px) 100vw, 760px" width="2000" height="1418" alt="最終問題の解説" decoding="async" loading=lazy>
+      <div class="turn">
+        <p>答えの「晴天」は、2文字を入れかえると<br>「天晴（あっぱれ）」になります。</p>
+        <p class="kanji"><span>晴天</span><svg viewBox="0 0 24 24" role="img" aria-label="から"><path d="M4 12h15M13 6l6 6-6 6"/></svg><span><ruby>天晴<rt>あっぱれ</rt></ruby></span></p>
+        <p>「appare!」で始まり、<br>「天晴」で終わる10問です。</p>
+      </div>
+    </div>
+  </article>
+</main>
+<footer><p>ご覧いただき、ありがとうございました。</p></footer>
+<script src="app.js?v=30"></script>
 </body>
 </html>
