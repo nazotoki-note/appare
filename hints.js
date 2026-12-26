@@ -22,7 +22,7 @@
   const cross = (x, y, t = 0, r = 17) => `<path d="M${x - r} ${y - r}l${2 * r} ${2 * r}m0-${2 * r}l-${2 * r} ${2 * r}" fill="none" stroke="${RED}" stroke-width="9" stroke-linecap="round" ${at(t)}/>`;
   const bad = (x, y, t) => `<rect x="${x - 43}" y="${y - 43}" width="86" height="86" rx="16" fill="${RED}" fill-opacity=".12" stroke="${RED}" stroke-width="5" ${at(t, 'fade')}/>`;
   const cutline = (x, a, b, t) => `<path d="M${x} ${a}V${b}" fill="none" stroke="${RED}" stroke-width="5" stroke-linecap="round" ${at(t, 'grow')}/>`;
-  const chip = (s, x, y, c, t = 0, r = 25) => `<g ${at(t)}><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><text x="${x}" y="${y}" font-size="${r * 1.5}" fill="#fff">${s}</text></g>`;
+  const chip = (s, x, y, c, t = 0, r = 25) => `<g ${at(t)}><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r - 4}" fill="#fff"/><text x="${x}" y="${y}" font-size="${r * 1.5}" fill="${RED}">${s}</text></g>`;
 
   // りさの丸の上に並べる文字。丸より広く並べて、細い線で丸とつなぐ
   const risa = (side, i) => side ? [530 + i * 38, 578 + i * 28.3] : [147 + i * 38, 181 + i * 28.3];

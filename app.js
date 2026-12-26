@@ -127,7 +127,6 @@
   const ORDER = ['risa', 'natsu', 'amu', 'rei', 'ami', 'rea', 'suzu', 'yume', 'mei'];
   function board(q) {
     const sheet = q.box.querySelector('.sheet');
-    sheet.querySelectorAll('.cover, .board, .answers').forEach(e => e.remove());
     // all は解説用。9人全員の答えを出し、使う文字を全部赤くする
     const words = all => ORDER.map((id, i) => {
       const o = Q.find(p => p.id === id);
@@ -136,7 +135,12 @@
         return `<text x="${x}" y="${y}"${o.n > 5 ? ' style="font-size:29px"' : ''}${all || i < 5 ? ` class="${k === o.mark ? 'hit' : 'dim'}"` : ''}${c === 'ー' ? ` transform="rotate(90 ${x} ${y})"` : ''}>${c}</text>`;
       }).join('');
     }).join('');
-    const svg = (cls, inner) => sheet.insertAdjacentHTML('beforeend', `<svg class="${cls}" viewBox="0 0 1000 709" aria-hidden="true">${inner}</svg>`);
+    // 作り直すとふわっと出なくなるので、2回目からは中身だけ入れ替える
+    const svg = (cls, inner) => {
+      const old = sheet.querySelector('.' + cls);
+      if (old) old.innerHTML = inner;
+      else sheet.insertAdjacentHTML('beforeend', `<svg class="${cls}" viewBox="0 0 1000 709" aria-hidden="true">${inner}</svg>`);
+    };
     // 解説の絵の「答え」は、9人の答えと重なるので隠し、上の空いている所に移す。切り替わる途中でも見えないよう、いつも隠しておく（問題の絵では白い所）
     svg('cover', '<rect x="350" y="548" width="300" height="84" fill="#fff"/>');
     svg('board', words(false));
@@ -239,6 +243,10 @@
   const bg = document.querySelectorAll('.bg i');
   // 見えていない問題の欄へ、キーボードの「次へ」やTabで飛ばないようにする
   function reach() {
+    // 入力したまま指でめくったら、キーボードを閉じる
+    const on = document.activeElement;
+    if (on?.matches('input') && !here?.box.contains(on)) on.blur();
+    $('top').querySelectorAll('a, button').forEach(e => { e.tabIndex = here ? -1 : 0; });
     for (const q of Q) q.box?.querySelectorAll('input, button').forEach(e => { e.tabIndex = q === here ? 0 : -1; });
   }
   let here = null, color = '', side = 0, after = 0, moving = 0, trip = 0;
@@ -401,12 +409,19 @@
     save();
     for (const q of Q) { q.view = undefined; const i = q.box.querySelector('input'); if (i) i.value = ''; draw(q); }
     progress();
+    for (const e of $('quiz').children) e.scrollTop = 0;
     $('quiz').scrollTo(0, 0);
     history.replaceState(null, '', location.pathname);
     paint();
   });
 
   Q.forEach(build);
+  // 顔のアイコンと、ヒントの中の絵も、読み込みに失敗したら2回まで読み直す
+  for (const e of document.querySelectorAll('#bar img, .hint image')) {
+    const k = e.localName === 'image' ? 'href' : 'src', path = e.getAttribute(k);
+    let tries = 0;
+    e.addEventListener('error', () => { if (tries++ < 2) setTimeout(() => e.setAttribute(k, `${path}?r=${tries}`), 1500 * tries); });
+  }
   progress();
   const page = () => [...icons()].findIndex(a => a.hash === location.hash);
   if (page() > 0) { $('quiz').scrollLeft = page() * wide(); here = Q[page() - 1]; }
