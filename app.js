@@ -116,16 +116,11 @@
         t.innerHTML = '<span>晴天</span><i></i><ruby>天晴<rt>あっぱれ</rt></ruby>';
         exp.append(t);
       }
-      panel.replaceChildren(msg, exp, ...q.secret.video.map(([id, title]) => {
-        const f = el('iframe', 'video');
-        f.loading = 'lazy';
-        f.title = title;
-        f.allow = 'encrypted-media; picture-in-picture; web-share';
-        f.allowFullscreen = true;
-        f.referrerPolicy = 'strict-origin-when-cross-origin';
-        f.src = `https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0`;
-        return f;
-      }));
+      // 絵は、問題と解説を何度でも行き来できる
+      const flip = button('text show', '問題を見る', () => {
+        flip.textContent = sheet.classList.toggle('open') ? '問題を見る' : '解説を見る';
+      });
+      panel.replaceChildren(flip, msg, exp);
       msg.textContent = (st.done[q.id] ? '正解！ ' : '') + `答えは「${q.secret.cells}」`;
       return;
     }
