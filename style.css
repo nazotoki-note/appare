@@ -108,7 +108,8 @@ input::placeholder { color: #75686a; font-weight: 500; opacity: 1; }
 /* 1文ごとに行を変え、折り返しは言葉の区切り（app.js の rich）だけ */
 .notes p { margin: 0; line-height: 1.8; }
 .line { display: block; }
-.word { white-space: nowrap; }
+/* 言葉の途中では折り返さない。文字を大きくしていて1行に入らない言葉だけ、途中で折り返す */
+.word { display: inline-block; max-width: 100%; }
 .notes b { font-weight: 700; color: var(--d); }
 .notes .key { color: var(--ink); background: linear-gradient(transparent 58%, color-mix(in srgb, var(--q) 32%, #fff) 58%, color-mix(in srgb, var(--q) 32%, #fff) 92%, transparent 92%); }
 .notes .gray { color: #6e6e79; }
