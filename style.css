@@ -51,6 +51,9 @@ h1 { margin: 0; font: 700 min(19vw, 5.6rem, 12svh)/1.15 "Quicksand", "Zen Maru G
 .guide + .intro { margin-top: 26px; min-width: 180px; min-height: 52px; background: var(--ink); color: #fff; font-size: 1.1rem; }
 #reset { margin-top: 14px; min-height: 40px; font-size: .9rem; }
 .credit { margin: 34px 0 0; font-size: min(.7rem, 3.2vw); line-height: 1.6; }
+/* 掲載のお願いは、下の注意書きより目に入るように */
+.credit.ask { font-size: .88rem; font-weight: 700; }
+.credit.ask + .credit { margin-top: 14px; }
 @media (hover: hover) { #reset:hover { background: #f4efee; } }
 
 /* 問題。白いふちで背景と分ける */
