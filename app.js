@@ -63,7 +63,7 @@
     const img = el('img'), path = `images/${dir}/${q.id}`;
     img.width = 2000; img.height = 1418;
     img.decoding = 'async';
-    img.sizes = '(max-width: 700px) 100vw, 940px';
+    img.sizes = '(max-width: 700px) 100vw, 1160px';
     // 今見る問題の絵を先に読み込み、出てから残りを読み込む（later）
     const load = () => { img.srcset = `${path}_s.webp 1200w, ${path}.webp 2000w`; img.src = `${path}.webp`; };
     // 読み込みに失敗したら、間を置いて2回まで読み直す
@@ -214,7 +214,7 @@
   let here = null, color = '', side = 0, after = 0, moving = 0, trip = 0;
   function paint() {
     reach();
-    const q = here, c = !q ? '#ffffff' : !q.last ? q.color : opened(q) ? '#5cbdf2' : '#c5cfd8';
+    const q = here, c = !q ? '#f5ece1' : !q.last ? q.color : opened(q) ? '#5cbdf2' : '#c5cfd8';
     $('prev').disabled = !q;
     $('next').disabled = !!q && q.last;
     for (const a of icons()) a.hash === '#' + (q ? q.id : 'top') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
@@ -328,6 +328,12 @@
   for (const t of ['touchstart', 'wheel']) $('quiz').addEventListener(t, () => {
     if (moving) for (const e of [$('quiz'), ...$('quiz').children, $('mark')]) e.getAnimations().forEach(a => a instanceof CSSTransition || a.finish());
   }, { passive: true });
+  // 指での拡大を止める（iPhone用。ほかは style.css の touch-action）
+  for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
+  // キーボードを閉じたあとなどに、画面全体がずれたままになるのを戻す
+  window.visualViewport?.addEventListener('resize', () => {
+    if ((scrollX || scrollY) && !document.activeElement?.matches('input')) scrollTo(0, 0);
+  });
   const turn = d => fade((moving ? goal : Math.round($('quiz').scrollLeft / wide())) + d);
   $('prev').onclick = () => turn(-1);
   $('next').onclick = () => turn(1);
