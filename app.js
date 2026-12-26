@@ -241,6 +241,8 @@
     $('prev').disabled = !q;
     $('next').disabled = !!q && q.last;
     for (const a of icons()) a.hash === '#' + (q ? q.id : 'top') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+    // 解いた問題と、解説を見た問題にチェックを付ける
+    icons().forEach((a, i) => a.classList.toggle('ok', i > 0 && opened(Q[i - 1])));
     $('mark').style.background = q ? q.color : '#43302f';
     if (c === color) return;
     color = c;
@@ -394,6 +396,7 @@
     progress();
     $('quiz').scrollTo(0, 0);
     history.replaceState(null, '', location.pathname);
+    paint();
   });
 
   Q.forEach(build);

@@ -30,6 +30,8 @@ button, a { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #bar a { position: relative; flex: 0 1 calc(var(--icon) * 1.5); display: grid; place-items: center; text-decoration: none; }
 #bar img, #bar i { display: grid; place-items: center; width: var(--icon); height: var(--icon); border-radius: 50%; }
 #bar .fin { background: var(--ink); color: #fff; font-size: calc(var(--icon) * .34); font-weight: 900; font-style: normal; line-height: 1; white-space: nowrap; }
+/* 終わった問題のチェック。顔にかからないよう、右下のふちに付ける */
+#bar .ok::after { content: ""; --s: max(14px, var(--icon) * .36); position: absolute; left: calc(50% + var(--icon) / 2 - var(--s) * .9); top: calc(50% + var(--icon) / 2 - var(--s) * .6); width: var(--s); height: var(--s); border-radius: 50%; box-shadow: 0 0 0 1.5px #fff; background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-8.5' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat; }
 #bar svg { width: 66%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 #mark { position: absolute; left: calc(var(--icon) / -2); bottom: 0; width: var(--icon); height: 5px; border-radius: 5px 5px 0 0; transition: background .3s; will-change: transform; }
 
