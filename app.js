@@ -177,6 +177,11 @@
     const msg = el('p', 'msg'), exp = el('div', 'notes');
     msg.setAttribute('role', 'status');
     exp.append(...q.secret.exp.map(t => rich('p', t)));
+    if (q.secret.motif.length) {
+      const m = el('p', 'motif');
+      m.append(el('b', '', 'モチーフ'), ...q.secret.motif.map(t => el('span', '', t)));
+      exp.append(m);
+    }
     if (q.last) exp.append(button('intro', 'エンディングを見る', ending));
 
     // 問題・ヒント1〜・解説を並べる。ヒントは順番に開き、開いたものにはいつでも戻れる

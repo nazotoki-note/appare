@@ -145,6 +145,10 @@ form.ng { animation: shake .35s; }
 @keyframes gray { 0%, 72% { opacity: 1; } }
 @keyframes cl { 0%, 62% { transform: translateX(-6%); } }
 @keyframes cr { 0%, 62% { transform: translateX(6%); } }
+/* モチーフ。解き方と分けて、いちばん下に小さく出す */
+.notes .motif { margin-top: 4px; padding-top: 12px; border-top: 2px dotted color-mix(in srgb, var(--q) 60%, #fff); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; font-size: .9rem; line-height: 1.7; }
+.motif b { margin-right: 10px; }
+.motif span:not(:last-child)::after { content: "／"; }
 .notes .intro { justify-self: center; margin-top: 4px; }
 
 /* 左右の矢印は、広い画面だけ。スマホは横にめくるか、上のアイコンで動く */
