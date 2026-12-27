@@ -177,6 +177,7 @@
     const msg = el('p', 'msg'), exp = el('div', 'notes');
     msg.setAttribute('role', 'status');
     exp.append(...q.secret.exp.map(t => rich('p', t)));
+    if (q.last) exp.append(button('intro', 'エンディングを見る', ending));
 
     // 問題・ヒント1〜・解説を並べる。ヒントは順番に開き、開いたものにはいつでも戻れる
     const tabs = el('div', 'tabs');
@@ -221,7 +222,7 @@
       e.preventDefault();
       const v = norm(input.value);
       if (!v) { input.focus(); return; }
-      if (q.secret.ok.map(norm).includes(v)) { st.done[q.id] = 1; input.blur(); solved(q); return; }
+      if (q.secret.ok.map(norm).includes(v)) { st.done[q.id] = 1; input.blur(); solved(q); if (q.last) ending(); return; }
       const near = Object.entries(q.secret.near).find(([k]) => norm(k) === v);
       if (q.view === END) { q.view = st.hints[q.id] || 0; look(); }
       msg.textContent = near ? near[1] : 'ちがうようです。';
@@ -236,6 +237,26 @@
     look();
     reach();
   }
+
+  // 最終問題に正解したあと。くもり空に9人が順に出て「あんさーは／せいてん」がそろい、空が晴れる
+  function ending() {
+    const end = $('end');
+    $('end').querySelector('.nine').innerHTML = ORDER.map((id, i) =>
+      `<span style="--i:${i};--q:${Q.find(q => q.id === id).color}"${i === 5 ? ' class="turn"' : ''}><img src="images/icon/${id}.webp" alt="" width="320" height="320"><b>${'あんさーはせいてん'[i]}</b></span>`).join('');
+    end.classList.remove('skip');
+    end.hidden = false;
+    end.scrollTop = 0;
+    for (const e of [$('bar'), $('quiz'), $('nav')]) e.inert = true;
+    end.focus({ preventScroll: true });
+  }
+  function closeEnd() {
+    if ($('end').hidden) return;
+    $('end').hidden = true;
+    for (const e of [$('bar'), $('quiz'), $('nav')]) e.inert = false;
+  }
+  $('close').onclick = closeEnd;
+  // 待たずに見たいときは、画面を押すと最後の形になる
+  $('end').addEventListener('click', () => $('end').classList.add('skip'));
 
   const icons = () => $('bar').querySelectorAll('a');
 
@@ -378,6 +399,7 @@
   $('prev').onclick = () => turn(-1);
   $('next').onclick = () => turn(1);
   addEventListener('keydown', e => {
+    if (!$('end').hidden) { if (e.key === 'Escape') closeEnd(); return; }
     const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (d && !e.repeat && !e.target.matches('input')) { e.preventDefault(); turn(d); }
   });
@@ -425,7 +447,7 @@
   progress();
   const page = () => [...icons()].findIndex(a => a.hash === location.hash);
   if (page() > 0) { $('quiz').scrollLeft = page() * wide(); here = Q[page() - 1]; }
-  addEventListener('popstate', () => fade(Math.max(page(), 0), false));
+  addEventListener('popstate', () => { closeEnd(); fade(Math.max(page(), 0), false); });
   paint();
   [$('top'), ...Q.map(q => q.box)].forEach(e => watch.observe(e));
 })();

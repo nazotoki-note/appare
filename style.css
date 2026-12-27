@@ -123,6 +123,30 @@ form.ng { animation: shake .35s; }
 .btn { box-shadow: 0 4px 0 color-mix(in srgb, var(--d) 65%, #000); }
 .btn:active, .tab:active, .intro:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
 
+/* 最終問題に正解したあとの画面。動きがないときの形が、最後の形 */
+#end { position: fixed; inset: 0; z-index: 5; overflow: hidden auto; display: grid; background: linear-gradient(#4fb4ee, #a9e0fb); text-align: center; }
+#end:focus { outline: none; }
+#end .gray { position: fixed; inset: 0; background: linear-gradient(#aebac4, #d3dae0); opacity: 0; animation: gray 2.9s both; }
+.cloud { position: fixed; width: min(78vw, 620px); fill: #fff; opacity: .9; }
+.cloud.l { left: 0; top: 3%; transform: translateX(-58%); animation: cl 3.4s both cubic-bezier(.5, 0, .2, 1); }
+.cloud.r { right: 0; bottom: 4%; transform: translateX(58%); animation: cr 3.4s both cubic-bezier(.5, 0, .2, 1); }
+#end .in { position: relative; margin: auto; padding: 24px 12px; display: grid; justify-items: center; }
+#end p { margin: 0; font-weight: 700; }
+#end .big { font-size: min(17vw, 5.4rem, 13svh); font-weight: 900; line-height: 1.2; color: #fff; -webkit-text-stroke: .16em var(--ink); paint-order: stroke fill; animation: pop .5s 2.6s both cubic-bezier(.3, 1.5, .6, 1); }
+.nine { margin: 18px 0 22px; display: grid; grid-template-columns: repeat(10, min(7.8vw, 48px, 6.4svh)); gap: 12px 3px; }
+.nine span { grid-column: span 2; display: grid; justify-items: center; animation: pop .4s calc(.4s + var(--i) * .2s) both cubic-bezier(.3, 1.5, .6, 1); }
+.nine .turn { grid-column: 2 / span 2; }
+.nine img { width: 88%; height: auto; border-radius: 50%; }
+.nine b { margin-top: 5px; width: 60%; aspect-ratio: 1; display: grid; place-items: center; border: 3px solid var(--q); border-radius: 22%; background: #fff; font-size: min(6vw, 36px, 4.9svh); font-weight: 900; line-height: 1; }
+#end .thanks { font-size: min(1.15rem, 4.4vw); animation: fade .6s 3.2s both; }
+#end .by { margin-top: 8px; animation: fade .6s 3.2s both; }
+#close { margin-top: 20px; min-width: 180px; min-height: 52px; animation: fade .6s 3.6s both; }
+#end.skip * { animation: none; }
+@keyframes gray { 0%, 72% { opacity: 1; } }
+@keyframes cl { 0%, 62% { transform: translateX(-6%); } }
+@keyframes cr { 0%, 62% { transform: translateX(6%); } }
+.notes .intro { justify-self: center; margin-top: 4px; }
+
 /* 左右の矢印は、広い画面だけ。スマホは横にめくるか、上のアイコンで動く */
 #nav { display: none; }
 #nav button { position: fixed; top: calc(50% - 4px); display: grid; place-items: center; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 10px #43302f4d; }
