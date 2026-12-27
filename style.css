@@ -114,6 +114,8 @@ input::placeholder { color: #75686a; font-weight: 500; opacity: 1; }
 .word { display: inline-block; max-width: 100%; }
 .notes b { font-weight: 700; color: var(--d); }
 .notes .key { color: var(--ink); background: linear-gradient(transparent 58%, color-mix(in srgb, var(--q) 32%, #fff) 58%, color-mix(in srgb, var(--q) 32%, #fff) 92%, transparent 92%); }
+.notes .pu { color: #6a42b8; background: linear-gradient(transparent 58%, #dccbff 58%, #dccbff 92%, transparent 92%); }
+.notes .ye { color: #8a6400; background: linear-gradient(transparent 58%, #ffe08a 58%, #ffe08a 92%, transparent 92%); }
 .notes .gray { color: #6e6e79; }
 .notes .ans { font-size: 1.15em; font-weight: 900; line-height: 1.4; }
 form.ng { animation: shake .35s; }
