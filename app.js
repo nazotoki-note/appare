@@ -65,9 +65,9 @@
   const twice = (b, ask, fn) => {
     const text = b.textContent;
     let timer = 0;
-    const back = () => { clearTimeout(timer); b.textContent = text; };
+    const back = () => { clearTimeout(timer); b.textContent = text; b.classList.remove('ask'); };
     b.onclick = () => {
-      if (b.textContent === ask) { back(); fn(); } else { b.textContent = ask; timer = setTimeout(back, 4000); }
+      if (b.textContent === ask) { back(); fn(); } else { b.textContent = ask; b.classList.add('ask'); timer = setTimeout(back, 4000); }
     };
     b.onblur = back; // iPhone ではボタンの blur が起きないので、4秒でも戻す
   };

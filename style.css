@@ -104,6 +104,9 @@ input::placeholder { color: #75686a; font-weight: 500; opacity: 1; }
 .tab { min-height: 46px; padding: 0; border: 2px solid var(--d); border-radius: 10px; background: #fff; color: var(--d); font-size: min(.88rem, 3.7vw); font-weight: 900; white-space: nowrap; }
 .tab[aria-pressed=true] { background: var(--d); color: #fff; box-shadow: none; transform: translateY(4px); }
 .tab:disabled { opacity: .35; box-shadow: none; }
+/* 解説を1回押したとき。色を変えて、はずませる */
+.tab.ask { border-color: var(--ink); background: #ffdf4f; color: var(--ink); box-shadow: 0 4px 0 var(--ink); font-size: min(1rem, 4.2vw); animation: ask .6s; }
+@keyframes ask { 25% { transform: scale(1.14); } 50% { transform: scale(.95); } 75% { transform: scale(1.06); } }
 .msg { font-weight: 700; text-align: center; text-wrap: balance; }
 .msg.ok { font-size: 1.35rem; font-weight: 900; color: var(--d); }
 .notes { padding: 0 0 6px; display: grid; gap: 14px; }
