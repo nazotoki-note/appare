@@ -146,7 +146,6 @@ form.ng { animation: shake .35s; }
 .nine img { width: 88%; height: auto; border-radius: 50%; }
 .nine b { margin-top: 5px; width: 60%; aspect-ratio: 1; display: grid; place-items: center; border: 3px solid var(--q); border-radius: 22%; background: #fff; font-size: min(6vw, 36px, 4.9svh); font-weight: 900; line-height: 1; }
 #end .thanks { font-size: min(1.15rem, 4.4vw); animation: fade .6s 3.2s both; }
-#end .by { margin-top: 8px; animation: fade .6s 3.2s both; }
 #close { margin-top: 20px; min-width: 180px; min-height: 52px; animation: fade .6s 3.6s both; }
 #end.skip * { animation: none; }
 @keyframes gray { 0%, 72% { opacity: 1; } }
