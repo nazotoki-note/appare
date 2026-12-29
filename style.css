@@ -72,7 +72,7 @@ section { padding: 14px 14px 24px; }
 .hint text { font-weight: 700; text-anchor: middle; dominant-baseline: central; }
 .hint .step { visibility: hidden; }
 .hint .on { visibility: visible; }
-.hint .step * { transform-box: fill-box; transform-origin: center; }
+.hint .step * { transform-box: view-box; } /* 動きの中心は app.js の pin が入れる */
 .new .pop { animation: pop .45s var(--t) both cubic-bezier(.3, 1.5, .6, 1); }
 .new .fade { animation: fade .3s var(--t) both; }
 .new .fly { animation: fly .7s var(--t) both cubic-bezier(.4, 0, .2, 1); }
@@ -84,8 +84,7 @@ section { padding: 14px 14px 24px; }
 @keyframes fly { from { opacity: 0; transform: translate(var(--x), var(--y)); } 20% { opacity: 1; } }
 @keyframes spin { from { opacity: 0; transform: rotate(var(--r)); } 25% { opacity: 1; transform: rotate(var(--r)); } }
 /* れいの「!」は、ヒント2でくるっと回る。あむの名前は、数えた所だけ赤くなる */
-.flip { transition: transform .7s; }
-.s2 .flip { transform: rotate(180deg); }
+.s2 .flip { transform: rotate(180deg); transition: transform .7s; }
 .cover, .board, .answers { position: relative; grid-area: 1 / 1; width: 100%; height: 100%; }
 .board, .answers { opacity: 0; transition: opacity .6s; }
 .board.on, .open .answers { opacity: 1; }

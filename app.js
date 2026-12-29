@@ -115,12 +115,17 @@
   // q.view は今見ているもの。0 が問題、1〜 がヒント、END が解説
   const END = -1;
   // 絵の上に描いたヒント（hints.js）。動きは、ヒントのボタンを押すたびに流す
-  const steps = q => q.box.querySelectorAll('.step').forEach((s, i) => {
+  // 大きくなる・回る動きの中心を、絵の中の座標で入れる。CSS の fill-box 任せだと、スマホのブラウザで中心がずれることがある
+  const pin = q => q.box.querySelectorAll('.step :is(.pop, .grow, .spin, .flip)').forEach(e => {
+    const b = e.getBBox();
+    e.style.transformOrigin = `${b.x + b.width / 2}px ${b.y + b.height / 2}px`;
+  });
+  const steps = q => (pin(q), q.box.querySelectorAll('.step').forEach((s, i) => {
     s.classList.remove('new');
     if (q.fresh && i === q.view - 1) { void s.getBoundingClientRect(); s.classList.add('new'); }
     s.classList.toggle('on', i < q.view && (i === q.view - 1 || !s.querySelector('.only')));
     s.parentNode.classList.toggle('s' + (i + 1), i < q.view);
-  });
+  }));
 
   // 最終問題のヒント。解いた問題の答えを、同じ人のアイコンの下に縦に並べる。
   // ヒント2では「あんさーは」の5文字だけを赤くし、最後の4文字は自分で見つけてもらう
@@ -444,6 +449,7 @@
 
   Q.forEach(build);
   // 顔のアイコンと、ヒントの中の絵も、読み込みに失敗したら2回まで読み直す
+  document.fonts.ready.then(() => Q.forEach(pin));
   for (const e of document.querySelectorAll('#bar img, .hint image')) {
     const k = e.localName === 'image' ? 'href' : 'src', path = e.getAttribute(k);
     let tries = 0;
