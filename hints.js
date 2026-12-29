@@ -22,7 +22,12 @@
   const cross = (x, y, t = 0, r = 17) => `<path d="M${x - r} ${y - r}l${2 * r} ${2 * r}m0-${2 * r}l-${2 * r} ${2 * r}" fill="none" stroke="${RED}" stroke-width="9" stroke-linecap="round" ${at(t)}/>`;
   const bad = (x, y, t) => `<rect x="${x - 43}" y="${y - 43}" width="86" height="86" rx="16" fill="${RED}" fill-opacity=".12" stroke="${RED}" stroke-width="5" ${at(t, 'fade')}/>`;
   const cutline = (x, a, b, t) => `<path d="M${x} ${a}V${b}" fill="none" stroke="${RED}" stroke-width="5" stroke-linecap="round" ${at(t, 'grow')}/>`;
-  const chip = (s, x, y, c, t = 0, r = 25) => `<g ${at(t)}><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r - 4}" fill="#fff"/><text x="${x}" y="${y}" font-size="${r * 1.5}" fill="${RED}">${s}</text></g>`;
+  // 絵の丸にぴったり重ねる丸。x・y・r は絵から測った値。NUDGE は、字の形のかたよりを直して真ん中に見せる分（字の大きさに対する割合）
+  const NUDGE = { 'ハ': [0, -.05], 'ト': [-.065, -.055], 'チ': [0, -.03] };
+  const chip = (s, x, y, c, t = 0, r = 27) => {
+    const f = Math.round(r * 1.44), [a, b] = NUDGE[s];
+    return `<g ${at(t)}><circle cx="${x}" cy="${y}" r="${r + .4}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r - 4}" fill="#fff"/><text x="${x + a * f}" y="${y + b * f}" font-size="${f}" fill="${RED}">${s}</text></g>`;
+  };
 
   // りさの丸の上に並べる文字。丸より広く並べて、細い線で丸とつなぐ
   const risa = (side, i) => side ? [530 + i * 38, 578 + i * 28.3] : [147 + i * 38, 181 + i * 28.3];
@@ -76,9 +81,9 @@
       box(384, 105, 232, 217) + box(481, 443, 38, 36, .7),
     ],
     ami: [
-      art(117, 322, HEART, 0, 'spin', '--r:90deg') + chip('ハ', 118, 197, PINK, .9) + chip('ト', 217, 197, PINK, 1.1) + chip('ハ', 200, 538, PINK, 1.6) + chip('ハ', 321, 538, PINK, 1.8)
-        + chip('ハ', 466, 634, PINK, 2.2, 31) + chip('ト', 582, 634, PINK, 2.4, 31) + chip('ト', 776, 634, PINK, 2.6, 31),
-      chip('チ', 261, 538, GRAY) + chip('チ', 383, 538, GRAY, .25) + chip('チ', 856, 197, GRAY, .8),
+      art(117, 322, HEART, 0, 'spin', '--r:90deg') + chip('ハ', 117.5, 198.7, PINK, .9, 26) + chip('ト', 216.5, 198.7, PINK, 1.1, 26) + chip('ハ', 198.5, 538, PINK, 1.6) + chip('ハ', 319.5, 538, PINK, 1.8)
+        + chip('ハ', 465.8, 633.2, PINK, 2.2, 32) + chip('ト', 579.8, 633.2, PINK, 2.4, 32) + chip('ト', 774.8, 633.2, PINK, 2.6, 32),
+      chip('チ', 259.5, 538, GRAY) + chip('チ', 381.5, 538, GRAY, .25) + chip('チ', 854.8, 196.8, GRAY, .8, 26),
     ],
     amu: [
       `<g ${at(0)}><text x="797" y="326" font-size="42" fill="${INK}">ゆにこーん</text></g><g ${at(.4)}><text x="792" y="502" font-size="42" fill="${INK}">とろっこ</text></g>`,
