@@ -118,7 +118,7 @@
   // 大きくなる・回る動きの中心を、絵の中の座標で入れる。CSS の fill-box 任せだと、スマホのブラウザで中心がずれることがある
   const pin = q => q.box.querySelectorAll('.step :is(.pop, .grow, .spin, .flip)').forEach(e => {
     const b = e.getBBox();
-    e.style.transformOrigin = `${b.x + b.width / 2}px ${b.y + b.height / 2}px`;
+    e.style.transformOrigin = e.dataset.o || `${b.x + b.width / 2}px ${b.y + b.height / 2}px`;
   });
   const steps = q => (pin(q), q.box.querySelectorAll('.step').forEach((s, i) => {
     s.classList.remove('new');
